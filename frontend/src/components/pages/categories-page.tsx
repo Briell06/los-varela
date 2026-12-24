@@ -1,5 +1,8 @@
-import { Link } from "@tanstack/react-router";
-import { LayoutGrid } from "lucide-react";
+import { type ErrorComponentProps, Link } from "@tanstack/react-router";
+import { LayoutGrid, PackageSearch, TriangleAlert } from "lucide-react";
+import { CategoriesGridSkeleton } from "#/components/categories/categories-grid-skeleton";
+import { CategoryCard } from "#/components/categories/category-card";
+import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
 	Empty,
@@ -9,37 +12,145 @@ import {
 	EmptyMedia,
 	EmptyTitle,
 } from "#/components/ui/empty";
+import { useCategories } from "#/lib/api/categories";
 
 export function CategoriesPage() {
+	const { data, isPending, isError, refetch } = useCategories();
+	const categories = data ?? [];
+
 	return (
-		<div className="flex flex-col gap-6">
-			<header className="flex flex-col gap-1.5">
-				<h1 className="font-display text-3xl font-semibold tracking-tight">
-					Categorías
-				</h1>
-				<p className="text-sm text-muted-foreground">
-					Explora la tienda por tipo de producto.
-				</p>
+		<div className="flex flex-col gap-5">
+			<header className="flex items-end justify-between gap-3">
+				<div className="flex flex-col gap-1">
+					<h1 className="font-display text-3xl font-semibold tracking-tight">
+						Categorías
+					</h1>
+					<p className="text-sm text-muted-foreground">
+						Encuentra lo que buscas por tipo de producto.
+					</p>
+				</div>
+				{categories.length > 0 ? (
+					<Badge
+						variant="secondary"
+						className="mb-0.5 shrink-0 rounded-full px-2.5 py-1 text-xs"
+					>
+						{categories.length}{" "}
+						{categories.length === 1 ? "categoría" : "categorías"}
+					</Badge>
+				) : null}
 			</header>
 
-			<Empty className="rounded-2xl border border-dashed border-border bg-card">
-				<EmptyHeader>
-					<EmptyMedia variant="icon">
-						<LayoutGrid aria-hidden="true" />
-					</EmptyMedia>
-					<EmptyTitle className="font-display">
-						Categorías en preparación
-					</EmptyTitle>
-					<EmptyDescription>
-						Muy pronto podrás navegar por todas las categorías de la tienda.
-					</EmptyDescription>
-				</EmptyHeader>
-				<EmptyContent>
-					<Button asChild variant="outline" className="h-11">
-						<Link to="/productos">Ver productos</Link>
-					</Button>
-				</EmptyContent>
-			</Empty>
+			{isPending ? (
+				<CategoriesGridSkeleton />
+			) : isError && categories.length === 0 ? (
+				<Empty className="rounded-2xl border border-dashed border-border bg-card">
+					<EmptyHeader>
+						<EmptyMedia variant="icon">
+							<TriangleAlert aria-hidden="true" />
+						</EmptyMedia>
+						<EmptyTitle className="font-display">
+							No pudimos cargar las categorías
+						</EmptyTitle>
+						<EmptyDescription>
+							Revisa tu conexión e inténtalo de nuevo.
+						</EmptyDescription>
+					</EmptyHeader>
+					<EmptyContent>
+						<Button
+							variant="outline"
+							className="h-11"
+							onClick={() => void refetch()}
+						>
+							Reintentar
+						</Button>
+					</EmptyContent>
+				</Empty>
+			) : categories.length === 0 ? (
+				<Empty className="rounded-2xl border border-dashed border-border bg-card">
+					<EmptyHeader>
+						<EmptyMedia variant="icon">
+							<PackageSearch aria-hidden="true" />
+						</EmptyMedia>
+						<EmptyTitle className="font-display">
+							Aún no hay categorías
+						</EmptyTitle>
+						<EmptyDescription>
+							Vuelve pronto para descubrir las categorías de la tienda.
+						</EmptyDescription>
+					</EmptyHeader>
+					<EmptyContent>
+						<Button asChild variant="outline" className="h-11">
+							<Link to="/productos">Ver productos</Link>
+						</Button>
+					</EmptyContent>
+				</Empty>
+			) : (
+				<>
+					<ul
+						aria-label="Categorías de productos"
+						className="grid grid-cols-2 gap-3 md:grid-cols-3"
+					>
+						{categories.map((category, index) => (
+							<CategoryCard
+								key={category.id}
+								category={category}
+								index={index}
+							/>
+						))}
+					</ul>
+
+					<section
+						aria-label="Explorar el catálogo"
+						className="flex flex-col gap-4 rounded-3xl border border-border/80 bg-secondary/60 p-5"
+					>
+						<div className="flex flex-col gap-1.5">
+							<h2 className="font-display text-2xl font-semibold tracking-tight">
+								¿Buscas algo en específico?
+							</h2>
+							<p className="text-sm leading-relaxed text-muted-foreground">
+								Explora el catálogo completo o usa la búsqueda para encontrar un
+								producto por nombre.
+							</p>
+						</div>
+						<Button
+							asChild
+							variant="outline"
+							className="h-11 w-full rounded-full bg-card sm:w-fit"
+						>
+							<Link to="/productos">
+								<LayoutGrid data-icon="inline-start" aria-hidden="true" />
+								Ver todos los productos
+							</Link>
+						</Button>
+					</section>
+				</>
+			)}
 		</div>
+	);
+}
+
+export function CategoriesPageError({ reset }: ErrorComponentProps) {
+	return (
+		<Empty className="rounded-2xl border border-dashed border-border bg-card">
+			<EmptyHeader>
+				<EmptyMedia variant="icon">
+					<TriangleAlert aria-hidden="true" />
+				</EmptyMedia>
+				<EmptyTitle className="font-display">
+					No pudimos cargar las categorías
+				</EmptyTitle>
+				<EmptyDescription>
+					Revisa tu conexión e inténtalo de nuevo.
+				</EmptyDescription>
+			</EmptyHeader>
+			<EmptyContent>
+				<Button className="h-11 rounded-full" onClick={reset}>
+					Reintentar
+				</Button>
+				<Button asChild variant="outline" className="h-11 rounded-full">
+					<Link to="/productos">Ver productos</Link>
+				</Button>
+			</EmptyContent>
+		</Empty>
 	);
 }

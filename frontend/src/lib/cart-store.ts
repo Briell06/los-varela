@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
 
 export interface CartItem {
 	productId: string;
@@ -17,41 +18,93 @@ interface CartState {
 	clearCart: () => void;
 }
 
-export const useCartStore = create<CartState>()((set) => ({
-	items: [],
-	addItem: (item, quantity = 1) =>
-		set((state) => {
-			const existing = state.items.find(
-				(cartItem) => cartItem.productId === item.productId,
-			);
+type PersistedCartState = Pick<CartState, "items">;
 
-			if (existing) {
-				return {
-					items: state.items.map((cartItem) =>
-						cartItem.productId === item.productId
-							? { ...cartItem, quantity: cartItem.quantity + quantity }
-							: cartItem,
-					),
-				};
-			}
+const CART_STORAGE_KEY = "los-varela-cart";
+const CART_STORAGE_VERSION = 1;
 
-			return { items: [...state.items, { ...item, quantity }] };
+function isCartItem(value: unknown): value is CartItem {
+	if (typeof value !== "object" || value === null) {
+		return false;
+	}
+
+	const item = value as Record<string, unknown>;
+	return (
+		typeof item.productId === "string" &&
+		typeof item.slug === "string" &&
+		typeof item.title === "string" &&
+		typeof item.price === "number" &&
+		Number.isFinite(item.price) &&
+		(item.image === undefined ||
+			item.image === null ||
+			typeof item.image === "string") &&
+		typeof item.quantity === "number" &&
+		Number.isFinite(item.quantity) &&
+		item.quantity > 0
+	);
+}
+
+export const useCartStore = create<CartState>()(
+	persist(
+		(set) => ({
+			items: [],
+			addItem: (item, quantity = 1) =>
+				set((state) => {
+					const existing = state.items.find(
+						(cartItem) => cartItem.productId === item.productId,
+					);
+
+					if (existing) {
+						return {
+							items: state.items.map((cartItem) =>
+								cartItem.productId === item.productId
+									? { ...cartItem, quantity: cartItem.quantity + quantity }
+									: cartItem,
+							),
+						};
+					}
+
+					return { items: [...state.items, { ...item, quantity }] };
+				}),
+			removeItem: (productId) =>
+				set((state) => ({
+					items: state.items.filter((item) => item.productId !== productId),
+				})),
+			setQuantity: (productId, quantity) =>
+				set((state) => ({
+					items:
+						quantity <= 0
+							? state.items.filter((item) => item.productId !== productId)
+							: state.items.map((item) =>
+									item.productId === productId ? { ...item, quantity } : item,
+								),
+				})),
+			clearCart: () => set({ items: [] }),
 		}),
-	removeItem: (productId) =>
-		set((state) => ({
-			items: state.items.filter((item) => item.productId !== productId),
-		})),
-	setQuantity: (productId, quantity) =>
-		set((state) => ({
-			items:
-				quantity <= 0
-					? state.items.filter((item) => item.productId !== productId)
-					: state.items.map((item) =>
-							item.productId === productId ? { ...item, quantity } : item,
-						),
-		})),
-	clearCart: () => set({ items: [] }),
-}));
+		{
+			name: CART_STORAGE_KEY,
+			version: CART_STORAGE_VERSION,
+			storage: createJSONStorage(() => localStorage),
+			partialize: (state): PersistedCartState => ({ items: state.items }),
+			migrate: (persistedState) => {
+				const state = persistedState as Partial<PersistedCartState> | undefined;
+				return { items: Array.isArray(state?.items) ? state.items : [] };
+			},
+			merge: (persistedState, currentState) => {
+				const state = persistedState as Partial<PersistedCartState> | undefined;
+				return {
+					...currentState,
+					items: Array.isArray(state?.items)
+						? state.items.filter(isCartItem).map((item) => ({
+								...item,
+								quantity: Math.floor(item.quantity),
+							}))
+						: [],
+				};
+			},
+		},
+	),
+);
 
 export const selectTotalItems = (state: CartState) =>
 	state.items.reduce((total, item) => total + item.quantity, 0);
