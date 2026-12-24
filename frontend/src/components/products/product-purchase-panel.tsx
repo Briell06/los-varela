@@ -39,7 +39,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
 	return (
 		<section
 			aria-label="Compra"
-			className="motion-soft flex flex-col gap-4 rounded-3xl border border-border/80 bg-card/85 p-4 shadow-sm backdrop-blur-sm"
+			className="motion-soft flex flex-col gap-4 rounded-3xl border border-border/80 bg-card/90 p-4 shadow-sm"
 			style={{ animationDelay: "160ms" }}
 		>
 			<fieldset className="flex items-center justify-between gap-3 border-0 p-0">
@@ -89,7 +89,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
 				type="button"
 				size="lg"
 				className={cn(
-					"cart-add-button group h-12 w-full rounded-full text-base shadow-lg shadow-primary/20 active:scale-[0.98]",
+					"cart-add-button group relative h-12 w-full rounded-full text-base shadow-lg shadow-primary/20 active:scale-[0.98]",
 					isAdded && "is-added",
 				)}
 				onClick={handleAddToCart}
