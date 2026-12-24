@@ -18,7 +18,7 @@ UI copy and domain labels are **Spanish (Mexico)** (`LANGUAGE_CODE = "es-mx"`). 
   - Root-mounted DRF router: `/categories/` and `/products/`, plus `/admin/`.
   - `CategoryViewSet` lists active categories ordered by title (paginated globally with `PageNumberPagination`).
   - `ProductViewSet` lists active products; supports `category`, `min_price`/`max_price`, `search`, `ordering` (`price`, `created_at`, `updated_at`), and pagination (`page`, 12 per page). Default ordering is `-updated_at`.
-  - Current serializers: `ProductSerializer.category` is a read-only `StringRelatedField` (category title, not UUID); `CategorySerializer.products` nests products read-only. API decimals are returned as numbers (`COERCE_DECIMAL_TO_STRING = False`).
+  - Current serializers: `ProductSerializer.category` is a read-only `StringRelatedField` (category title, not UUID); `CategorySerializer` exposes category fields only (no nested products). API decimals are returned as numbers (`COERCE_DECIMAL_TO_STRING = False`).
   - DRF configured with `PageNumberPagination` (`PAGE_SIZE = 12`) and default filter backends `DjangoFilterBackend`, `SearchFilter`, `OrderingFilter`; `django-filter==26.2` is installed and documented in `backend/README.md`.
   - No auth/permissions configured — public write access exists on the ModelViewSets. Restrict writes before exposing the storefront publicly.
 - Media is served in development from `backend/media/` (`category_images/`, `product_images/`); Pillow is required for `ImageField`.
@@ -51,7 +51,7 @@ Implemented backend API additions: DRF `PageNumberPagination` (`PAGE_SIZE = 12`)
 
 ### Frontend architecture
 
-- **Routing:** TanStack Router file-based routes under `src/routes` (route tree is generated; never edit `src/routeTree.gen.ts`). Use router search params/loaders for catalog filters, pagination, product slug pages, and cart routes.
+- **Routing:** TanStack Router file-based routes under `src/routes` (route tree is generated; never edit `src/routeTree.gen.ts`). Frontend URL routes are in **Spanish**: `/productos`, `/productos/$productId`, `/categorias`, `/carrito` (backend API endpoints remain English). Use router search params/loaders for catalog filters, pagination, product slug pages, and cart routes.
 - **Server state:** TanStack Query for all API reads/mutations (products, categories, filters, pagination). Centralize API client/query options under `src/lib` or feature folders; keep query keys consistent and typed.
 - **Client/global state:** Zustand for local UI state such as the shopping cart and persisted preferences; do not mirror server data in Zustand.
 - **Validation:** Zod schemas for API response parsing, search params, forms, and cart payloads. TanStack Form is available for forms.

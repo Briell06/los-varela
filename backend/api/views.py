@@ -14,7 +14,11 @@ class CategoryViewSet(viewsets.ModelViewSet):
 
 class ProductViewSet(viewsets.ModelViewSet):
     serializer_class = ProductSerializer
-    queryset = Product.objects.all().select_related("category").order_by("-updated_at")
+    queryset = (
+        Product.objects.filter(is_active=True)
+        .select_related("category")
+        .order_by("-updated_at")
+    )
     filterset_class = ProductFilter
     search_fields = ("title", "description", "category__title")
     ordering_fields = ("price", "created_at", "updated_at")

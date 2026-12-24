@@ -33,13 +33,13 @@ Base URL `/` with DRF router:
 
 | Endpoint | Methods | Notes |
 | --- | --- | --- |
-| `/categories/` | CRUD (ModelViewSet) | Lists active categories ordered by title; paginated. Serializer nests products read-only. |
+| `/categories/` | CRUD (ModelViewSet) | Lists active categories ordered by title; paginated. Products are not nested; fetch them with `/products/?category=<uuid>`. |
 | `/products/` | CRUD (ModelViewSet) | Lists active products, supports filtering, search, ordering, and pagination. |
 | `/admin/` | — | Django admin for catalog operators. |
 
 Serializers:
 - `ProductSerializer` exposes `id`, `title`, `fake_price`, `price`, `category` (read-only title string), `image`, `is_active`, `slug`, `description`, `created_at`, `updated_at`.
-- `CategorySerializer` exposes category fields plus nested `products`.
+- `CategorySerializer` exposes category fields only (`id`, `title`, `image`, `is_active`, `created_at`, `updated_at`).
 
 `REST_FRAMEWORK` configures:
 - `COERCE_DECIMAL_TO_STRING: False` — prices are JSON numbers.

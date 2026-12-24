@@ -1,0 +1,151 @@
+import type { z } from "zod";
+
+const DEFAULT_API_BASE_URL = "http://localhost:8000";
+
+export function getApiBaseUrl(): string {
+	const configuredUrl = import.meta.env.VITE_API_BASE_URL?.trim();
+	return (configuredUrl || DEFAULT_API_BASE_URL).replace(/\/+$/, "");
+}
+
+export class ApiError extends Error {
+	readonly status: number;
+	readonly details: unknown;
+
+	constructor(message: string, status: number, details?: unknown) {
+		super(message);
+		this.name = "ApiError";
+		this.status = status;
+		this.details = details;
+	}
+}
+
+type QueryParamScalar = string | number | boolean;
+
+export type QueryParams = Record<
+	string,
+	QueryParamScalar | null | undefined | readonly QueryParamScalar[]
+>;
+
+export function buildQueryString(params: QueryParams = {}): string {
+	const searchParams = new URLSearchParams();
+
+	for (const [key, value] of Object.entries(params)) {
+		if (value === null || value === undefined || value === "") {
+			continue;
+		}
+
+		if (Array.isArray(value)) {
+			const values = value.filter(
+				(item) => item !== null && item !== undefined && item !== "",
+			);
+			if (values.length > 0) {
+				searchParams.set(key, values.map(String).join(","));
+			}
+			continue;
+		}
+
+		searchParams.set(key, String(value));
+	}
+
+	const query = searchParams.toString();
+	return query ? `?${query}` : "";
+}
+
+interface ApiGetOptions<TSchema extends z.ZodType> {
+	schema: TSchema;
+	params?: QueryParams;
+	signal?: AbortSignal;
+}
+
+async function readResponseBody(response: Response): Promise<unknown> {
+	const text = await response.text();
+	if (!text) {
+		return undefined;
+	}
+
+	try {
+		return JSON.parse(text);
+	} catch {
+		return text;
+	}
+}
+
+function extractErrorMessage(details: unknown): string | null {
+	if (typeof details === "string" && details.trim()) {
+		return details;
+	}
+
+	if (details && typeof details === "object") {
+		const record = details as Record<string, unknown>;
+		if (typeof record.detail === "string" && record.detail.trim()) {
+			return record.detail;
+		}
+
+		for (const value of Object.values(record)) {
+			if (typeof value === "string" && value.trim()) {
+				return value;
+			}
+			if (
+				Array.isArray(value) &&
+				typeof value[0] === "string" &&
+				value[0].trim()
+			) {
+				return value[0];
+			}
+		}
+	}
+
+	return null;
+}
+
+export async function apiGet<TSchema extends z.ZodType>(
+	path: string,
+	{ schema, params, signal }: ApiGetOptions<TSchema>,
+): Promise<z.output<TSchema>> {
+	const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+	const url = `${getApiBaseUrl()}${normalizedPath}${buildQueryString(params)}`;
+
+	let response: Response;
+	try {
+		response = await fetch(url, {
+			method: "GET",
+			headers: { Accept: "application/json" },
+			signal,
+		});
+	} catch (error) {
+		if (error instanceof DOMException && error.name === "AbortError") {
+			throw error;
+		}
+		throw new ApiError("No se pudo conectar con el servidor.", 0, error);
+	}
+
+	if (!response.ok) {
+		const details = await readResponseBody(response);
+		const message =
+			extractErrorMessage(details) ??
+			`Error del servidor (${response.status}).`;
+		throw new ApiError(message, response.status, details);
+	}
+
+	let payload: unknown;
+	try {
+		payload = await response.json();
+	} catch (error) {
+		throw new ApiError(
+			"La respuesta del servidor no es un JSON válido.",
+			response.status,
+			error,
+		);
+	}
+
+	const parsed = schema.safeParse(payload);
+	if (!parsed.success) {
+		throw new ApiError(
+			"La respuesta del servidor no tiene el formato esperado.",
+			response.status,
+			parsed.error,
+		);
+	}
+
+	return parsed.data;
+}

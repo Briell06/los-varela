@@ -58,7 +58,40 @@ The root `package.json` also provides a `shadcn` CLI devDependency and `opencode
 
 ## API
 
-The Django backend runs by default at `http://localhost:8000` (see `backend/README.md`). The frontend is not connected to it yet; planned API additions include DRF pagination and django-filter filtering. Keep the API base URL configurable and validate responses with Zod.
+The Django backend runs by default at `http://localhost:8000` (see `backend/README.md`). Set `VITE_API_BASE_URL` to override the base URL (defaults to `http://localhost:8000`).
+
+API access and TanStack Query helpers live in `src/lib/api/`:
+- `client.server.ts` — server-only fetch client with error handling and Zod response validation.
+- `params.ts` — Zod schemas/types for product filters, `/products` route search params, and path params.
+- `schemas.ts` — Zod schemas/types for products, categories, and DRF paginated responses.
+- `products.server.ts` / `products.functions.ts` — server-only calls and `createServerFn` functions (`getProducts`, `getProduct`).
+- `categories.server.ts` / `categories.functions.ts` — `fetchAllCategoriesFromBackend` walks all paginated category pages; `getAllCategories` server function returns the complete category list.
+- `products.ts` — infinite-scroll and product-detail query helpers:
+  - `productsInfiniteQueryOptions`, `useInfiniteProducts` (`useInfiniteQuery`)
+  - `productQueryOptions`, `useSuspenseProduct` (`useSuspenseQuery`)
+- `categories.ts` — `categoriesQueryOptions`, `useCategories` (`useQuery`) for the complete category list.
+- `query-config.ts` — `QUERY_CACHE_TIME` set to 30 minutes (`staleTime` and `gcTime`), applied in the root `QueryClient` defaults and query options.
+
+Categories no longer include nested products. Category products are fetched through the products endpoint using the `category` search/query parameter (UUID): `/products/?category=<category-uuid>`.
+
+```tsx
+import { useInfiniteProducts } from "#/lib/api";
+
+const { data, fetchNextPage, hasNextPage, isFetchingNextPage } =
+	useInfiniteProducts({
+		category: categoryId,
+		ordering: "price",
+	});
+
+const products = data.pages.flatMap((page) => page.results);
+```
+
+Route data loading:
+- `src/routes/productos.tsx` validates `category`, `search`, `min_price`, `max_price`, and `ordering` search params with `productSearchSchema`, derives `loaderDeps`, and prefetches the first infinite-scroll page with `context.queryClient.infiniteQuery(productsInfiniteQueryOptions(deps))`.
+- `src/routes/categorias.tsx` loads all categories with `context.queryClient.query(categoriesQueryOptions())`.
+- `src/routes/productos_.$productId.tsx` loads product detail from the path param with `productQueryOptions(params.productId)`.
+
+Frontend routes (URL paths) are in Spanish: `/productos`, `/productos/$productId`, `/categorias`, `/carrito`. Backend API endpoints remain English (`/products/`, `/categories/`).
 
 ## Deployment
 

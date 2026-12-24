@@ -49,7 +49,7 @@ Key facts:
 - Apps: `config` (settings/urls/wsgi) + `api`. `manage.py` sets `DJANGO_SETTINGS_MODULE=config.settings`.
 - Routes from `api.urls` mount at root: DRF router serves `/categories/`, `/products/`; Django admin is `/admin/`.
 - `Category` and `Product` use UUID PKs, `is_active` soft-hiding, Spanish admin/model labels (`es-mx`), images under `media/`. `Product` has `price` and optional compare-at `fake_price`.
-- `ProductSerializer.category` is a read-only `StringRelatedField` returning the category title (not UUID); `CategorySerializer` nests products. Decimals are returned as numbers (`COERCE_DECIMAL_TO_STRING: False`).
+- `ProductSerializer.category` is a read-only `StringRelatedField` returning the category title (not UUID); `CategorySerializer` returns category fields only (no nested products — fetch category products with `/products/?category=<uuid>`). Decimals are returned as numbers (`COERCE_DECIMAL_TO_STRING: False`).
 - Product list supports `category` (UUID), `min_price`/`max_price`, `search` (title, description, category title), `ordering` (`price`, `created_at`, `updated_at`), and `page` pagination (12/page, DRF `PageNumberPagination`). Uses `django-filter` + DRF `SearchFilter`/`OrderingFilter`; see `backend/README.md`.
 - API tests exist in `api/tests.py`; auth/permissions are still not configured. ModelViewSets currently allow public writes — restrict before public exposure.
 - DB uses `dj_database_url`: `DATABASE_URL` overrides `backend/db.sqlite3`.

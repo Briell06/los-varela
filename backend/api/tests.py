@@ -225,3 +225,22 @@ class ProductAPITests(APITestCase):
         data = response.json()
         self.assertEqual(data["count"], 1)
         self.assertEqual(data["results"][0]["title"], "Pantalón de mezclilla")
+
+    def test_category_list_does_not_nest_products(self):
+        response = self.client.get("/categories/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        self.assertEqual(data["count"], 2)
+        for category in data["results"]:
+            self.assertNotIn("products", category)
+
+    def test_category_products_are_fetched_from_products_endpoint(self):
+        response = self.client.get(
+            "/products/", {"category": str(self.category_hogar.pk)}
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        self.assertEqual(data["count"], 1)
+        self.assertEqual(data["results"][0]["title"], "Lámpara de mesa")
