@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CarritoRouteImport } from './routes/carrito'
 import { Route as CategoriasRouteImport } from './routes/categorias'
+import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as ProductosRouteImport } from './routes/productos'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -36,6 +37,11 @@ const CarritoRoute = CarritoRouteImport.update({
 const CategoriasRoute = CategoriasRouteImport.update({
   id: '/categorias',
   path: '/categorias',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: '/llms.txt',
+  path: '/llms.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProductosRoute = ProductosRouteImport.update({
@@ -64,6 +70,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/carrito': typeof CarritoRoute
   '/categorias': typeof CategoriasRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/productos': typeof ProductosRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -74,6 +81,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/carrito': typeof CarritoRoute
   '/categorias': typeof CategoriasRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/productos': typeof ProductosRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -85,6 +93,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/carrito': typeof CarritoRoute
   '/categorias': typeof CategoriasRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/productos': typeof ProductosRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -97,6 +106,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/carrito'
     | '/categorias'
+    | '/llms.txt'
     | '/productos'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -107,6 +117,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/carrito'
     | '/categorias'
+    | '/llms.txt'
     | '/productos'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -117,6 +128,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/carrito'
     | '/categorias'
+    | '/llms.txt'
     | '/productos'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -128,6 +140,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   CarritoRoute: typeof CarritoRoute
   CategoriasRoute: typeof CategoriasRoute
+  LlmsDottxtRoute: typeof LlmsDottxtRoute
   ProductosRoute: typeof ProductosRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -162,6 +175,13 @@ declare module '@tanstack/react-router' {
       path: '/categorias'
       fullPath: '/categorias'
       preLoaderRoute: typeof CategoriasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/llms.txt': {
+      id: '/llms.txt'
+      path: '/llms.txt'
+      fullPath: '/llms.txt'
+      preLoaderRoute: typeof LlmsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/productos': {
@@ -200,6 +220,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   CarritoRoute: CarritoRoute,
   CategoriasRoute: CategoriasRoute,
+  LlmsDottxtRoute: LlmsDottxtRoute,
   ProductosRoute: ProductosRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

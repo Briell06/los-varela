@@ -162,6 +162,7 @@ export function ProductsPage() {
 			</section>
 
 			<section aria-label="Listado de productos">
+				<h2 className="sr-only">Catálogo de productos</h2>
 				{isPending ? (
 					<ProductGridSkeleton />
 				) : isError && products.length === 0 ? (

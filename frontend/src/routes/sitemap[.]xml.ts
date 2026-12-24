@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { fetchAllCategoriesFromBackend } from "#/lib/api/categories.server";
 import { fetchAllProductsFromBackend } from "#/lib/api/products.server";
-import { getSiteUrl } from "#/lib/seo";
+import { absoluteUrl, getSiteUrl } from "#/lib/seo";
 
 function escapeXml(value: string) {
 	return value
@@ -19,6 +20,7 @@ function formatLastmod(value: string) {
 interface SitemapEntry {
 	loc: string;
 	lastmod?: string;
+	images?: string[];
 }
 
 export const Route = createFileRoute("/sitemap.xml")({
@@ -26,29 +28,47 @@ export const Route = createFileRoute("/sitemap.xml")({
 		handlers: {
 			GET: async () => {
 				const siteUrl = getSiteUrl();
-				const products = await fetchAllProductsFromBackend();
+				const [products, categories] = await Promise.all([
+					fetchAllProductsFromBackend(),
+					fetchAllCategoriesFromBackend(),
+				]);
 
 				const staticEntries: SitemapEntry[] = [
-					{ loc: `${siteUrl}/` },
+					{
+						loc: `${siteUrl}/`,
+						images: [absoluteUrl("/hero-image.jpg")],
+					},
 					{ loc: `${siteUrl}/productos` },
-					{ loc: `${siteUrl}/categorias` },
+					{
+						loc: `${siteUrl}/categorias`,
+						images: categories.map((category) => category.image),
+					},
 				];
 
 				const productEntries: SitemapEntry[] = products.map((product) => ({
 					loc: `${siteUrl}/productos/${product.id}`,
 					lastmod: formatLastmod(product.updated_at),
+					images: [product.image],
 				}));
 
 				const entries = [...staticEntries, ...productEntries];
 
 				const xml = [
 					'<?xml version="1.0" encoding="UTF-8"?>',
-					'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+					'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
 					...entries.map((entry) => {
 						const lastmod = entry.lastmod
 							? `\n    <lastmod>${escapeXml(entry.lastmod)}</lastmod>`
 							: "";
-						return `  <url>\n    <loc>${escapeXml(entry.loc)}</loc>${lastmod}\n  </url>`;
+						const images = entry.images?.length
+							? `\n${entry.images
+									.map(
+										(image) =>
+											`    <image:image>\n      <image:loc>${escapeXml(absoluteUrl(image))}</image:loc>\n    </image:image>`,
+									)
+									.join("\n")}`
+							: "";
+						return `  <url>\n    <loc>${escapeXml(entry.loc)}</loc>${lastmod}${images}\n  </url>`;
 					}),
 					"</urlset>",
 					"",

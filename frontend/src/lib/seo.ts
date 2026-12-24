@@ -2,15 +2,41 @@ import type { Product } from "./api/schemas";
 
 export const SITE_NAME = "Los Varela";
 export const SITE_LOCALE = "es_MX";
+export const SITE_DESCRIPTION =
+	"Los Varela: productos prácticos y duraderos para tu hogar y tu rutina.";
 export const DEFAULT_OG_IMAGE_PATH = "/hero-image.jpg";
 export const DEFAULT_OG_IMAGE_ALT =
 	"Pasillo de la tienda Los Varela con su letrero de bienvenida";
 
 const DEFAULT_SITE_URL = "http://localhost:3000";
+const DEFAULT_API_BASE_URL = "http://localhost:8000";
 
 export function getSiteUrl() {
 	const configuredUrl = import.meta.env.VITE_SITE_URL?.trim();
 	return (configuredUrl || DEFAULT_SITE_URL).replace(/\/+$/, "");
+}
+
+export function getApiOrigin() {
+	const configuredUrl =
+		import.meta.env.VITE_API_BASE_URL?.trim() || DEFAULT_API_BASE_URL;
+
+	try {
+		return new URL(configuredUrl).origin;
+	} catch {
+		return null;
+	}
+}
+
+function getWhatsAppContactPhone() {
+	const digits = import.meta.env.VITE_WHATSAPP_PHONE_NUMBER?.replace(/\D/g, "");
+	if (!digits) {
+		return null;
+	}
+
+	const normalized = digits.startsWith("00") ? digits.slice(2) : digits;
+	return normalized.length >= 8 && normalized.length <= 15
+		? `+${normalized}`
+		: null;
 }
 
 export function absoluteUrl(path: string) {
@@ -50,6 +76,11 @@ interface SeoMetaOptions {
 	type?: "website" | "product";
 	robots?: string;
 	canonical?: boolean;
+	product?: {
+		price: number;
+		currency?: string;
+		availability?: string;
+	};
 }
 
 export function buildSeoMeta({
@@ -63,6 +94,7 @@ export function buildSeoMeta({
 	type = "website",
 	robots,
 	canonical = true,
+	product,
 }: SeoMetaOptions) {
 	const url = absoluteUrl(path);
 	const imageUrl = absoluteUrl(image);
@@ -86,6 +118,23 @@ export function buildSeoMeta({
 		{ property: "og:locale", content: SITE_LOCALE },
 		{ property: "og:image", content: imageUrl },
 	);
+
+	if (product) {
+		meta.push(
+			{
+				property: "product:price:amount",
+				content: product.price.toFixed(2),
+			},
+			{
+				property: "product:price:currency",
+				content: product.currency ?? "USD",
+			},
+			{
+				property: "product:availability",
+				content: product.availability ?? "in stock",
+			},
+		);
+	}
 
 	if (imageAlt) {
 		meta.push({ property: "og:image:alt", content: imageAlt });
@@ -127,6 +176,7 @@ export function buildSiteJsonLd() {
 	const siteUrl = getSiteUrl();
 	const organizationId = `${siteUrl}/#organization`;
 	const websiteId = `${siteUrl}/#website`;
+	const contactPhone = getWhatsAppContactPhone();
 
 	return {
 		"@context": "https://schema.org",
@@ -136,22 +186,123 @@ export function buildSiteJsonLd() {
 				"@id": organizationId,
 				name: SITE_NAME,
 				url: siteUrl,
+				description: SITE_DESCRIPTION,
 				logo: {
 					"@type": "ImageObject",
 					url: absoluteUrl("/logo.jpg"),
 					width: 639,
 					height: 614,
 				},
+				...(contactPhone
+					? {
+							contactPoint: {
+								"@type": "ContactPoint",
+								telephone: contactPhone,
+								contactType: "customer service",
+								availableLanguage: ["es-MX"],
+							},
+						}
+					: {}),
 			},
 			{
 				"@type": "WebSite",
 				"@id": websiteId,
 				name: SITE_NAME,
 				url: siteUrl,
+				description: SITE_DESCRIPTION,
 				inLanguage: "es-MX",
 				publisher: { "@id": organizationId },
 			},
 		],
+	};
+}
+
+export interface BreadcrumbItem {
+	name: string;
+	path: string;
+}
+
+function buildBreadcrumbList(items: BreadcrumbItem[]) {
+	return {
+		"@type": "BreadcrumbList",
+		itemListElement: items.map((item, index) => ({
+			"@type": "ListItem",
+			position: index + 1,
+			name: item.name,
+			item: absoluteUrl(item.path),
+		})),
+	};
+}
+
+export function buildBreadcrumbJsonLd(items: BreadcrumbItem[]) {
+	return {
+		"@context": "https://schema.org",
+		...buildBreadcrumbList(items),
+	};
+}
+
+export interface CollectionPageItem {
+	id: string;
+	title: string;
+}
+
+interface CollectionPageJsonLdOptions {
+	name: string;
+	description: string;
+	path: string;
+	breadcrumbs: BreadcrumbItem[];
+	items?: CollectionPageItem[];
+}
+
+export function buildCollectionPageJsonLd({
+	name,
+	description,
+	path,
+	breadcrumbs,
+	items = [],
+}: CollectionPageJsonLdOptions) {
+	const pageUrl = absoluteUrl(path);
+	const websiteId = `${getSiteUrl()}/#website`;
+	const pageId = `${pageUrl}#webpage`;
+	const breadcrumbId = `${pageUrl}#breadcrumb`;
+	const itemListId = `${pageUrl}#itemlist`;
+
+	const graph: Array<Record<string, unknown>> = [
+		{
+			"@type": "CollectionPage",
+			"@id": pageId,
+			url: pageUrl,
+			name,
+			description,
+			inLanguage: "es-MX",
+			isPartOf: { "@id": websiteId },
+			breadcrumb: { "@id": breadcrumbId },
+			...(items.length > 0 ? { mainEntity: { "@id": itemListId } } : {}),
+		},
+		{
+			...buildBreadcrumbList(breadcrumbs),
+			"@id": breadcrumbId,
+		},
+	];
+
+	if (items.length > 0) {
+		graph.push({
+			"@type": "ItemList",
+			"@id": itemListId,
+			name,
+			numberOfItems: items.length,
+			itemListElement: items.map((item, index) => ({
+				"@type": "ListItem",
+				position: index + 1,
+				name: item.title,
+				url: absoluteUrl(`/productos/${item.id}`),
+			})),
+		});
+	}
+
+	return {
+		"@context": "https://schema.org",
+		"@graph": graph,
 	};
 }
 
@@ -184,30 +335,9 @@ export function buildProductJsonLd(product: Product) {
 }
 
 export function buildProductBreadcrumbJsonLd(product: Product) {
-	const productUrl = absoluteUrl(`/productos/${product.id}`);
-
-	return {
-		"@context": "https://schema.org",
-		"@type": "BreadcrumbList",
-		itemListElement: [
-			{
-				"@type": "ListItem",
-				position: 1,
-				name: "Inicio",
-				item: absoluteUrl("/"),
-			},
-			{
-				"@type": "ListItem",
-				position: 2,
-				name: "Productos",
-				item: absoluteUrl("/productos"),
-			},
-			{
-				"@type": "ListItem",
-				position: 3,
-				name: product.title,
-				item: productUrl,
-			},
-		],
-	};
+	return buildBreadcrumbJsonLd([
+		{ name: "Inicio", path: "/" },
+		{ name: "Productos", path: "/productos" },
+		{ name: product.title, path: `/productos/${product.id}` },
+	]);
 }

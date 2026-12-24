@@ -65,6 +65,11 @@ export const Route = createFileRoute("/productos_/$productId")({
 			image: product.image,
 			imageAlt: product.title,
 			type: "product",
+			product: {
+				price: product.price,
+				currency: "USD",
+				availability: "in stock",
+			},
 		});
 
 		return {

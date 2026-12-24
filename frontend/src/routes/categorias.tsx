@@ -4,11 +4,16 @@ import {
 	CategoriesPageError,
 } from "#/components/pages/categories-page";
 import { categoriesQueryOptions } from "#/lib/api/categories";
-import { buildSeoMeta, DEFAULT_OG_IMAGE_ALT } from "#/lib/seo";
+import {
+	buildCollectionPageJsonLd,
+	buildSeoMeta,
+	DEFAULT_OG_IMAGE_ALT,
+	jsonLdScript,
+} from "#/lib/seo";
 
-const title = "Categorías | Los Varela";
+const title = "Categorías de productos | Los Varela";
 const description =
-	"Explora las categorías de Los Varela y encuentra productos por tipo: alimentos, aseo, bebidas, hogar y más.";
+	"Explora las categorías de Los Varela y encuentra productos por tipo: alimentos, aseo, bebidas, hogar y más para tu día a día.";
 
 export const Route = createFileRoute("/categorias")({
 	head: () => {
@@ -21,7 +26,22 @@ export const Route = createFileRoute("/categorias")({
 			imageHeight: 1024,
 		});
 
-		return seo;
+		return {
+			...seo,
+			scripts: [
+				jsonLdScript(
+					buildCollectionPageJsonLd({
+						name: "Categorías de Los Varela",
+						description,
+						path: "/categorias",
+						breadcrumbs: [
+							{ name: "Inicio", path: "/" },
+							{ name: "Categorías", path: "/categorias" },
+						],
+					}),
+				),
+			],
+		};
 	},
 	loader: async ({ context }) => {
 		await context.queryClient.query(categoriesQueryOptions());

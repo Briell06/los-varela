@@ -114,11 +114,13 @@ Frontend routes (URL paths) are in Spanish: `/productos`, `/productos/$productId
 ## SEO
 
 - Set `VITE_SITE_URL` to the public site origin (no trailing slash) so canonical links, Open Graph URLs, JSON-LD, `robots.txt`, and `sitemap.xml` use absolute production URLs. Local development uses `http://localhost:3000`; `render.yaml` sets the Render web service URL.
-- `src/lib/seo.ts` centralizes absolute URL resolution, description truncation, social metadata, and JSON-LD builders for Organization, WebSite, Product/Offer, and BreadcrumbList.
-- Every indexable route sets a self-referencing canonical, Open Graph, and Twitter metadata. Filtered or searched `/productos` URLs render `noindex, follow` without a canonical; `/carrito` and `/admin` remain `noindex, nofollow`.
+- `src/lib/seo.ts` centralizes absolute URL resolution, description truncation, social metadata, and JSON-LD builders for Organization, WebSite, CollectionPage, ItemList, Product/Offer, and BreadcrumbList. Organization contact data comes from `VITE_WHATSAPP_PHONE_NUMBER` when configured.
+- Every indexable route sets a self-referencing canonical, Open Graph, and Twitter metadata. Product pages add `product:price:*` and `product:availability` Open Graph tags; filtered or searched `/productos` URLs render `noindex, follow` without a canonical; `/carrito` and `/admin` remain `noindex, nofollow`.
 - Product detail pages include visible breadcrumbs, Product/Offer structured data with the shared USD price, and BreadcrumbList structured data. Product pages that return 404 render `noindex, follow`.
+- The root route adds preconnect hints for Google Fonts and the configured API origin, plus baseline security headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, and `Permissions-Policy`).
 - `src/routes/robots[.]txt.ts` serves a dynamic `robots.txt` that disallows `/admin` and `/carrito` and points to the sitemap.
-- `src/routes/sitemap[.]xml.ts` dynamically lists the home, catalog, and categories pages plus every active product, using `updated_at` for product `<lastmod>` values. It excludes cart, admin, filtered/search URLs, and inactive products.
+- `src/routes/sitemap[.]xml.ts` dynamically lists the home, catalog, and categories pages plus every active product, using `updated_at` for product `<lastmod>` values and including product/category/home images through the sitemap image extension. It excludes cart, admin, filtered/search URLs, and inactive products.
+- `src/routes/llms[.]txt.ts` serves an `llms.txt` summary of the storefront and its main pages for AI search and agent discovery using the configured site URL.
 
 ## Deployment
 
