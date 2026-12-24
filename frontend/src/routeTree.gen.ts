@@ -14,6 +14,8 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CarritoRouteImport } from './routes/carrito'
 import { Route as CategoriasRouteImport } from './routes/categorias'
 import { Route as ProductosRouteImport } from './routes/productos'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ProductosProductIdRouteImport } from './routes/productos_.$productId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -41,6 +43,16 @@ const ProductosRoute = ProductosRouteImport.update({
   path: '/productos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProductosProductIdRoute = ProductosProductIdRouteImport.update({
   id: '/productos_/$productId',
   path: '/productos/$productId',
@@ -53,6 +65,8 @@ export interface FileRoutesByFullPath {
   '/carrito': typeof CarritoRoute
   '/categorias': typeof CategoriasRoute
   '/productos': typeof ProductosRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/productos/$productId': typeof ProductosProductIdRoute
 }
 export interface FileRoutesByTo {
@@ -61,6 +75,8 @@ export interface FileRoutesByTo {
   '/carrito': typeof CarritoRoute
   '/categorias': typeof CategoriasRoute
   '/productos': typeof ProductosRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/productos/$productId': typeof ProductosProductIdRoute
 }
 export interface FileRoutesById {
@@ -70,6 +86,8 @@ export interface FileRoutesById {
   '/carrito': typeof CarritoRoute
   '/categorias': typeof CategoriasRoute
   '/productos': typeof ProductosRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/productos_/$productId': typeof ProductosProductIdRoute
 }
 export interface FileRouteTypes {
@@ -80,6 +98,8 @@ export interface FileRouteTypes {
     | '/carrito'
     | '/categorias'
     | '/productos'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/productos/$productId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -88,6 +108,8 @@ export interface FileRouteTypes {
     | '/carrito'
     | '/categorias'
     | '/productos'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/productos/$productId'
   id:
     | '__root__'
@@ -96,6 +118,8 @@ export interface FileRouteTypes {
     | '/carrito'
     | '/categorias'
     | '/productos'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/productos_/$productId'
   fileRoutesById: FileRoutesById
 }
@@ -105,6 +129,8 @@ export interface RootRouteChildren {
   CarritoRoute: typeof CarritoRoute
   CategoriasRoute: typeof CategoriasRoute
   ProductosRoute: typeof ProductosRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ProductosProductIdRoute: typeof ProductosProductIdRoute
 }
 
@@ -145,6 +171,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/productos_/$productId': {
       id: '/productos_/$productId'
       path: '/productos/$productId'
@@ -161,6 +201,8 @@ const rootRouteChildren: RootRouteChildren = {
   CarritoRoute: CarritoRoute,
   CategoriasRoute: CategoriasRoute,
   ProductosRoute: ProductosRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   ProductosProductIdRoute: ProductosProductIdRoute,
 }
 export const routeTree = rootRouteImport

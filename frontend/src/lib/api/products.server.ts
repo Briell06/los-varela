@@ -25,6 +25,24 @@ export async function fetchProductsFromBackend(
 	});
 }
 
+export async function fetchAllProductsFromBackend(): Promise<Product[]> {
+	const products: Product[] = [];
+	let page = 1;
+
+	while (true) {
+		const response = await fetchProductsFromBackend({ page });
+		products.push(...response.results);
+
+		if (!response.next) {
+			break;
+		}
+
+		page += 1;
+	}
+
+	return products;
+}
+
 export async function fetchProductFromBackend(id: string): Promise<Product> {
 	return apiGet(`/products/${encodeURIComponent(id)}/`, {
 		schema: productSchema,

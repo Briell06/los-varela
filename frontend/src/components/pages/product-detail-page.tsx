@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-router";
 import {
 	ArrowLeft,
+	ChevronRight,
 	HeartHandshake,
 	PackageSearch,
 	ShieldCheck,
@@ -71,13 +72,39 @@ export function ProductDetailPage() {
 				>
 					<Link
 						to="/productos"
-						search={{ search: product.category }}
+						search={{ category: product.category_id }}
 						aria-label={`Ver productos de ${product.category}`}
 					>
 						<span className="truncate">{product.category}</span>
 					</Link>
 				</Button>
 			</div>
+
+			<nav
+				aria-label="Ruta de navegación"
+				className="flex flex-wrap items-center gap-1 text-xs font-medium text-muted-foreground"
+			>
+				<Link
+					to="/"
+					className="rounded-sm hover:text-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+				>
+					Inicio
+				</Link>
+				<ChevronRight className="size-3.5 shrink-0" aria-hidden="true" />
+				<Link
+					to="/productos"
+					className="rounded-sm hover:text-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+				>
+					Productos
+				</Link>
+				<ChevronRight className="size-3.5 shrink-0" aria-hidden="true" />
+				<span
+					aria-current="page"
+					className="max-w-[10rem] min-w-0 truncate text-foreground/80 sm:max-w-xs"
+				>
+					{product.title}
+				</span>
+			</nav>
 
 			<div className="relative overflow-hidden rounded-[2rem] border border-border/80 bg-card shadow-2xl shadow-primary/15">
 				<div className="relative flex aspect-square items-center justify-center overflow-hidden bg-gradient-to-br from-secondary/70 via-card to-muted p-5 sm:p-8">

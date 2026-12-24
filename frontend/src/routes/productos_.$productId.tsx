@@ -7,6 +7,13 @@ import {
 } from "#/components/pages/product-detail-page";
 import { idParamsSchema } from "#/lib/api/params";
 import { productQueryOptions } from "#/lib/api/products";
+import {
+	buildProductBreadcrumbJsonLd,
+	buildProductJsonLd,
+	buildSeoMeta,
+	jsonLdScript,
+	truncateSeoText,
+} from "#/lib/seo";
 
 function isNotFoundError(error: unknown) {
 	if (typeof error !== "object" || error === null || !("status" in error)) {
@@ -39,44 +46,41 @@ export const Route = createFileRoute("/productos_/$productId")({
 	},
 	head: ({ loaderData }) => {
 		const product = loaderData?.product;
-		if (!product) return {};
+		if (!product) {
+			return buildSeoMeta({
+				title: "Producto no encontrado | Los Varela",
+				description:
+					"El producto que buscas no está disponible o ya no forma parte del catálogo de Los Varela.",
+				path: "/productos",
+				canonical: false,
+				robots: "noindex, follow",
+			});
+		}
 
-		const pageTitle = `${product.title} | Los Varela`;
+		const path = `/productos/${product.id}`;
+		const seo = buildSeoMeta({
+			title: `${product.title} | Los Varela`,
+			description: truncateSeoText(product.description, 160),
+			path,
+			image: product.image,
+			imageAlt: product.title,
+			type: "product",
+		});
 
 		return {
-			meta: [
-				{ title: pageTitle },
-				{ name: "description", content: product.description },
-				{ property: "og:title", content: product.title },
-				{ property: "og:description", content: product.description },
-				{ property: "og:image", content: product.image },
-				{ property: "og:type", content: "product" },
-				{ property: "og:locale", content: "es_MX" },
-				{ name: "twitter:card", content: "summary_large_image" },
-				{ name: "twitter:title", content: product.title },
-				{ name: "twitter:description", content: product.description },
-				{ name: "twitter:image", content: product.image },
-			],
-			links: [{ rel: "preload", as: "image", href: product.image }],
-			scripts: [
+			meta: seo.meta,
+			links: [
+				...seo.links,
 				{
-					type: "application/ld+json",
-					children: JSON.stringify({
-						"@context": "https://schema.org",
-						"@type": "Product",
-						name: product.title,
-						description: product.description,
-						image: [product.image],
-						category: product.category,
-						sku: product.id,
-						offers: {
-							"@type": "Offer",
-							price: product.price,
-							priceCurrency: "USD",
-							availability: "https://schema.org/InStock",
-						},
-					}),
+					rel: "preload",
+					as: "image",
+					href: product.image,
+					fetchPriority: "high",
 				},
+			],
+			scripts: [
+				jsonLdScript(buildProductJsonLd(product)),
+				jsonLdScript(buildProductBreadcrumbJsonLd(product)),
 			],
 		};
 	},

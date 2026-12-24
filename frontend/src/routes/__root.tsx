@@ -1,6 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext } from "@tanstack/react-router";
 import { RootDocument } from "#/components/root-document";
+import { buildSiteJsonLd, jsonLdScript } from "#/lib/seo";
 import appCss from "../styles.css?url";
 
 interface MyRouterContext {
@@ -47,6 +48,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 				href: appCss,
 			},
 		],
+		scripts: [jsonLdScript(buildSiteJsonLd())],
 	}),
 	shellComponent: RootDocument,
 });

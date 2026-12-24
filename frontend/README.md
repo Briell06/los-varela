@@ -111,6 +111,15 @@ Frontend routes (URL paths) are in Spanish: `/productos`, `/productos/$productId
 - `src/lib/whatsapp.ts` builds the order message and `wa.me` URL with all cart items, quantities, unit/line prices, subtotal, shipping location and cost, total, receiver name, both phone numbers, and delivery address.
 - Set `VITE_WHATSAPP_PHONE_NUMBER` to the destination WhatsApp number in international digits-only format (for example `5355123456`). Because it is a Vite client variable, it is read at dev/build time; restart the dev server or rebuild after changing it. When it is missing or invalid, the cart shows a disabled WhatsApp purchase button with an explanatory note. The button is also disabled until the delivery address is selected and the delivery form has been saved.
 
+## SEO
+
+- Set `VITE_SITE_URL` to the public site origin (no trailing slash) so canonical links, Open Graph URLs, JSON-LD, `robots.txt`, and `sitemap.xml` use absolute production URLs. Local development uses `http://localhost:3000`; `render.yaml` sets the Render web service URL.
+- `src/lib/seo.ts` centralizes absolute URL resolution, description truncation, social metadata, and JSON-LD builders for Organization, WebSite, Product/Offer, and BreadcrumbList.
+- Every indexable route sets a self-referencing canonical, Open Graph, and Twitter metadata. Filtered or searched `/productos` URLs render `noindex, follow` without a canonical; `/carrito` and `/admin` remain `noindex, nofollow`.
+- Product detail pages include visible breadcrumbs, Product/Offer structured data with the shared USD price, and BreadcrumbList structured data. Product pages that return 404 render `noindex, follow`.
+- `src/routes/robots[.]txt.ts` serves a dynamic `robots.txt` that disallows `/admin` and `/carrito` and points to the sitemap.
+- `src/routes/sitemap[.]xml.ts` dynamically lists the home, catalog, and categories pages plus every active product, using `updated_at` for product `<lastmod>` values. It excludes cart, admin, filtered/search URLs, and inactive products.
+
 ## Deployment
 
-`bun run build` produces a self-contained Node server in `.output/`; run `node .output/server/index.mjs`. Production CORS currently allows `https://los-varela.vercel.app`.
+`bun run build` produces a self-contained Node server in `.output/`; run `node .output/server/index.mjs`. Set `VITE_SITE_URL` at build time to the deployed frontend origin. Production CORS currently allows `https://los-varela.vercel.app`.
