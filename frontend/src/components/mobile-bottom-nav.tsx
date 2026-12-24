@@ -31,7 +31,7 @@ export function MobileBottomNav() {
 	return (
 		<nav
 			aria-label="Navegación principal"
-			className="mobile-nav-pill fixed inset-x-2 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-md items-stretch gap-1 rounded-full border border-border/80 bg-card/95 p-2 backdrop-blur-xl min-[380px]:inset-x-4 md:hidden"
+			className="mobile-nav-pill motion-nav fixed inset-x-2 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-md items-stretch gap-1 rounded-full border border-border/80 bg-card/95 p-2 backdrop-blur-xl min-[380px]:inset-x-4 md:hidden"
 		>
 			<ul className="flex w-full min-w-0 items-stretch gap-0.5">
 				{navItems.map((item) => {

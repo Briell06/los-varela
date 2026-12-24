@@ -8,12 +8,14 @@ const MAX_QUANTITY = 99;
 
 interface CartItemCardProps {
 	item: CartItem;
+	index: number;
 	onRemove: (productId: string) => void;
 	onQuantityChange: (productId: string, quantity: number) => void;
 }
 
 export function CartItemCard({
 	item,
+	index,
 	onRemove,
 	onQuantityChange,
 }: CartItemCardProps) {
@@ -27,7 +29,10 @@ export function CartItemCard({
 	};
 
 	return (
-		<li className="rounded-2xl border border-border/80 bg-card p-3 shadow-sm">
+		<li
+			className="motion-card rounded-2xl border border-border/80 bg-card p-3 shadow-sm transition-shadow duration-300 hover:shadow-md"
+			style={{ animationDelay: `${Math.min(index, 6) * 45}ms` }}
+		>
 			<div className="flex gap-3">
 				<Link
 					{...productLinkProps}
@@ -38,7 +43,6 @@ export function CartItemCard({
 						<img
 							src={item.image}
 							alt={item.title}
-							style={{ viewTransitionName: `image-${item.productId}` }}
 							width={160}
 							height={160}
 							loading="lazy"

@@ -9,13 +9,16 @@ interface CategoryCardProps {
 
 export function CategoryCard({ category, index }: CategoryCardProps) {
 	return (
-		<li>
+		<li
+			className="motion-card h-full"
+			style={{ animationDelay: `${Math.min(index, 7) * 45}ms` }}
+		>
 			<Link
 				to="/productos"
 				search={{ category: category.id }}
 				preload="intent"
 				aria-label={`Ver productos de ${category.title}`}
-				className="group relative block overflow-hidden rounded-2xl border border-border/80 bg-muted shadow-sm transition-shadow duration-300 hover:border-primary/30 hover:shadow-lg focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+				className="group relative block h-full overflow-hidden rounded-2xl border border-border/80 bg-muted shadow-sm transition-[transform,box-shadow,border-color] duration-300 hover:border-primary/30 hover:shadow-lg motion-safe:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
 			>
 				<div className="relative aspect-[4/3] overflow-hidden">
 					<img

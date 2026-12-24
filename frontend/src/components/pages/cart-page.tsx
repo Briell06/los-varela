@@ -34,8 +34,8 @@ export function CartPage() {
 	const shippingLocation = useUserStore(selectShippingLocation);
 
 	return (
-		<div className="flex flex-col gap-5">
-			<header className="flex items-end justify-between gap-3">
+		<div className="page-enter flex flex-col gap-5">
+			<header className="motion-soft flex items-end justify-between gap-3">
 				<div className="flex flex-col gap-1">
 					<h1 className="font-display text-3xl font-semibold tracking-tight">
 						Carrito
@@ -57,7 +57,7 @@ export function CartPage() {
 			</header>
 
 			{items.length === 0 ? (
-				<Empty className="rounded-2xl border border-dashed border-border bg-card">
+				<Empty className="motion-soft rounded-2xl border border-dashed border-border bg-card">
 					<EmptyHeader>
 						<EmptyMedia variant="icon">
 							<ShoppingCart aria-hidden="true" />
@@ -88,10 +88,11 @@ export function CartPage() {
 							Productos en tu carrito
 						</h2>
 						<ul className="flex flex-col gap-3">
-							{items.map((item) => (
+							{items.map((item, index) => (
 								<CartItemCard
 									key={item.productId}
 									item={item}
+									index={index}
 									onRemove={removeItem}
 									onQuantityChange={setQuantity}
 								/>

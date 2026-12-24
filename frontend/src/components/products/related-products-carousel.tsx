@@ -106,7 +106,7 @@ export function RelatedProductsCarousel({
 					</p>
 				</div>
 				<output
-					className="flex gap-3 overflow-hidden"
+					className="motion-fade flex gap-3 overflow-hidden"
 					aria-label="Cargando productos relacionados"
 				>
 					{["related-1", "related-2", "related-3"].map((item) => (
@@ -129,7 +129,8 @@ export function RelatedProductsCarousel({
 	return (
 		<section
 			aria-labelledby="productos-relacionados"
-			className="flex flex-col gap-3 pt-1"
+			className="motion-soft flex flex-col gap-3 pt-1"
+			style={{ animationDelay: "260ms" }}
 		>
 			<div className="flex items-end justify-between gap-3">
 				<div className="flex min-w-0 flex-col gap-1">
@@ -180,7 +181,6 @@ export function RelatedProductsCarousel({
 							product={relatedProduct}
 							index={index}
 							eager={false}
-							sharedTransition={false}
 							className="w-40 shrink-0 snap-start sm:w-44"
 						/>
 					))}

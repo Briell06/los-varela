@@ -117,8 +117,8 @@ export function ProductsPage() {
 	};
 
 	return (
-		<div className="flex flex-col gap-5">
-			<header className="flex items-end justify-between gap-3">
+		<div className="page-enter flex flex-col gap-5">
+			<header className="motion-soft flex items-end justify-between gap-3">
 				<div className="flex flex-col gap-1">
 					<h1 className="font-display text-3xl font-semibold tracking-tight">
 						Productos
@@ -139,7 +139,8 @@ export function ProductsPage() {
 
 			<section
 				aria-label="Buscar y filtrar productos"
-				className="flex flex-col gap-3 rounded-3xl border border-border/80 bg-card/85 p-3 shadow-sm backdrop-blur-sm"
+				className="motion-soft flex flex-col gap-3 rounded-3xl border border-border/80 bg-card/85 p-3 shadow-sm backdrop-blur-sm"
+				style={{ animationDelay: "70ms" }}
 			>
 				<ProductSearchForm
 					key={search.search ?? ""}
@@ -164,7 +165,7 @@ export function ProductsPage() {
 				{isPending ? (
 					<ProductGridSkeleton />
 				) : isError && products.length === 0 ? (
-					<Empty className="rounded-2xl border border-dashed border-border bg-card">
+					<Empty className="motion-soft rounded-2xl border border-dashed border-border bg-card">
 						<EmptyHeader>
 							<EmptyMedia variant="icon">
 								<PackageSearch aria-hidden="true" />
@@ -187,7 +188,7 @@ export function ProductsPage() {
 						</EmptyContent>
 					</Empty>
 				) : products.length === 0 ? (
-					<Empty className="rounded-2xl border border-dashed border-border bg-card">
+					<Empty className="motion-soft rounded-2xl border border-dashed border-border bg-card">
 						<EmptyHeader>
 							<EmptyMedia variant="icon">
 								<PackageSearch aria-hidden="true" />

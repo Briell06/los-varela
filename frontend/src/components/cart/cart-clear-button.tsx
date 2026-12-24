@@ -25,7 +25,7 @@ export function CartClearButton({ onConfirm }: CartClearButtonProps) {
 	}
 
 	return (
-		<div className="flex w-full flex-col gap-2 rounded-2xl border border-destructive/25 bg-destructive/5 p-2.5 sm:w-auto">
+		<div className="motion-fade flex w-full flex-col gap-2 rounded-2xl border border-destructive/25 bg-destructive/5 p-2.5 sm:w-auto">
 			<p className="text-center text-xs font-medium text-destructive sm:text-left">
 				¿Vaciar el carrito?
 			</p>

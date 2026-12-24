@@ -60,7 +60,7 @@ export function ProductSearchForm({
 									type="button"
 									variant="ghost"
 									size="icon"
-									className="absolute top-1/2 right-1 size-10 -translate-y-1/2 rounded-full text-muted-foreground hover:text-foreground"
+									className="motion-fade absolute top-1/2 right-1 size-10 -translate-y-1/2 rounded-full text-muted-foreground hover:text-foreground"
 									aria-label="Limpiar búsqueda"
 									onClick={() => {
 										field.handleChange("");

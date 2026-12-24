@@ -51,7 +51,7 @@ export function ProductDetailPage() {
 	};
 
 	return (
-		<div className="flex flex-col gap-5">
+		<div className="page-enter flex flex-col gap-5">
 			<div className="motion-rise flex items-center justify-between gap-3">
 				<Button
 					type="button"
@@ -82,7 +82,8 @@ export function ProductDetailPage() {
 
 			<nav
 				aria-label="Ruta de navegación"
-				className="flex flex-wrap items-center gap-1 text-xs font-medium text-muted-foreground"
+				className="motion-fade flex flex-wrap items-center gap-1 text-xs font-medium text-muted-foreground"
+				style={{ animationDelay: "40ms" }}
 			>
 				<Link
 					to="/"
@@ -106,17 +107,16 @@ export function ProductDetailPage() {
 				</span>
 			</nav>
 
-			<div className="relative overflow-hidden rounded-[2rem] border border-border/80 bg-card shadow-2xl shadow-primary/15">
+			<div className="motion-media relative overflow-hidden rounded-[2rem] border border-border/80 bg-card shadow-2xl shadow-primary/15">
 				<div className="relative flex aspect-square items-center justify-center overflow-hidden bg-gradient-to-br from-secondary/70 via-card to-muted p-5 sm:p-8">
 					<img
 						src={product.image}
 						alt={product.title}
 						width={800}
 						height={800}
-						style={{ viewTransitionName: `image-${product.id}` }}
 						fetchPriority="high"
 						decoding="async"
-						className="size-full object-contain drop-shadow-md"
+						className="size-full object-contain drop-shadow-md motion-safe:transition-transform motion-safe:duration-500 motion-safe:hover:scale-[1.015]"
 					/>
 					{discount !== null ? (
 						<Badge className="absolute top-4 left-4 bg-accent text-accent-foreground shadow-sm">
@@ -126,7 +126,10 @@ export function ProductDetailPage() {
 				</div>
 			</div>
 
-			<section className="flex flex-col gap-5">
+			<section
+				className="motion-soft flex flex-col gap-5"
+				style={{ animationDelay: "100ms" }}
+			>
 				<div className="flex flex-col gap-2.5">
 					<h1 className="font-display text-3xl leading-[1.05] font-semibold tracking-[-0.02em] text-balance sm:text-4xl">
 						{product.title}
@@ -158,7 +161,11 @@ export function ProductDetailPage() {
 
 			<ProductPurchasePanel product={product} />
 
-			<section aria-label="Nuestra promesa" className="grid grid-cols-2 gap-2">
+			<section
+				aria-label="Nuestra promesa"
+				className="motion-soft grid grid-cols-2 gap-2"
+				style={{ animationDelay: "220ms" }}
+			>
 				<div className="flex items-center gap-2 rounded-2xl border border-border/70 bg-card/70 px-3 py-2.5 text-xs font-medium text-muted-foreground">
 					<ShieldCheck
 						className="size-4 shrink-0 text-primary"
@@ -182,7 +189,10 @@ export function ProductDetailPage() {
 
 export function ProductDetailSkeleton() {
 	return (
-		<output className="flex flex-col gap-5" aria-label="Cargando producto">
+		<output
+			className="motion-fade flex flex-col gap-5"
+			aria-label="Cargando producto"
+		>
 			<div className="flex items-center justify-between gap-3">
 				<Skeleton className="h-11 w-28 rounded-full" />
 				<Skeleton className="h-11 w-24 rounded-full" />
@@ -201,7 +211,7 @@ export function ProductDetailSkeleton() {
 
 export function ProductDetailNotFound() {
 	return (
-		<Empty className="rounded-2xl border border-dashed border-border bg-card">
+		<Empty className="motion-soft rounded-2xl border border-dashed border-border bg-card">
 			<EmptyHeader>
 				<EmptyMedia variant="icon">
 					<PackageSearch aria-hidden="true" />

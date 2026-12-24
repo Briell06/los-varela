@@ -18,7 +18,7 @@ export function AdminPage() {
 
 function AdminAccessSkeleton() {
 	return (
-		<div className="flex flex-col gap-5 py-3">
+		<div className="motion-fade flex flex-col gap-5 py-3">
 			<div className="flex items-center justify-between gap-3">
 				<Skeleton className="h-10 w-36 rounded-full" />
 				<Skeleton className="h-7 w-24 rounded-full" />

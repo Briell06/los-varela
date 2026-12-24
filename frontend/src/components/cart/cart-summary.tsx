@@ -60,7 +60,11 @@ export function CartSummary({
 				: "Se abrirá WhatsApp con el resumen de tu pedido para confirmarlo.";
 
 	return (
-		<section aria-labelledby="cart-summary-heading">
+		<section
+			aria-labelledby="cart-summary-heading"
+			className="motion-soft"
+			style={{ animationDelay: "140ms" }}
+		>
 			<Card className="gap-4 border-border/80 bg-card/85 py-4 shadow-sm backdrop-blur-sm">
 				<CardHeader className="px-4">
 					<h2

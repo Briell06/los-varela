@@ -19,8 +19,8 @@ export function CategoriesPage() {
 	const categories = data ?? [];
 
 	return (
-		<div className="flex flex-col gap-5">
-			<header className="flex items-end justify-between gap-3">
+		<div className="page-enter flex flex-col gap-5">
+			<header className="motion-soft flex items-end justify-between gap-3">
 				<div className="flex flex-col gap-1">
 					<h1 className="font-display text-3xl font-semibold tracking-tight">
 						Categorías
@@ -43,7 +43,7 @@ export function CategoriesPage() {
 			{isPending ? (
 				<CategoriesGridSkeleton />
 			) : isError && categories.length === 0 ? (
-				<Empty className="rounded-2xl border border-dashed border-border bg-card">
+				<Empty className="motion-soft rounded-2xl border border-dashed border-border bg-card">
 					<EmptyHeader>
 						<EmptyMedia variant="icon">
 							<TriangleAlert aria-hidden="true" />
@@ -66,7 +66,7 @@ export function CategoriesPage() {
 					</EmptyContent>
 				</Empty>
 			) : categories.length === 0 ? (
-				<Empty className="rounded-2xl border border-dashed border-border bg-card">
+				<Empty className="motion-soft rounded-2xl border border-dashed border-border bg-card">
 					<EmptyHeader>
 						<EmptyMedia variant="icon">
 							<PackageSearch aria-hidden="true" />
@@ -101,7 +101,7 @@ export function CategoriesPage() {
 
 					<section
 						aria-label="Explorar el catálogo"
-						className="flex flex-col gap-4 rounded-3xl border border-border/80 bg-secondary/60 p-5"
+						className="scroll-reveal flex flex-col gap-4 rounded-3xl border border-border/80 bg-secondary/60 p-5"
 					>
 						<div className="flex flex-col gap-1.5">
 							<h2 className="font-display text-2xl font-semibold tracking-tight">
@@ -131,7 +131,7 @@ export function CategoriesPage() {
 
 export function CategoriesPageError({ reset }: ErrorComponentProps) {
 	return (
-		<Empty className="rounded-2xl border border-dashed border-border bg-card">
+		<Empty className="motion-soft rounded-2xl border border-dashed border-border bg-card">
 			<EmptyHeader>
 				<EmptyMedia variant="icon">
 					<TriangleAlert aria-hidden="true" />

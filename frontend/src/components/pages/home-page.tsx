@@ -25,7 +25,7 @@ const values = [
 
 export function HomePage() {
 	return (
-		<div className="landing-atmosphere relative isolate flex flex-col gap-8">
+		<div className="landing-atmosphere page-enter relative isolate flex flex-col gap-8">
 			<header className="motion-rise flex items-center justify-between gap-3">
 				<Link
 					to="/"
@@ -130,13 +130,14 @@ export function HomePage() {
 				aria-label="Lo que nos distingue"
 				className="scroll-reveal grid grid-cols-3 gap-2 rounded-2xl border border-border/80 bg-card/85 p-3 shadow-sm backdrop-blur-sm"
 			>
-				{values.map((value) => {
+				{values.map((value, index) => {
 					const Icon = value.icon;
 
 					return (
 						<div
 							key={value.label}
-							className="flex flex-col items-center gap-2 text-center"
+							className="motion-card flex flex-col items-center gap-2 text-center"
+							style={{ animationDelay: `${index * 60}ms` }}
 						>
 							<span className="flex size-9 items-center justify-center rounded-full bg-secondary text-primary">
 								<Icon className="size-4" aria-hidden="true" />

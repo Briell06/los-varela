@@ -35,7 +35,8 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
 	return (
 		<section
 			aria-label="Compra"
-			className="flex flex-col gap-4 rounded-3xl border border-border/80 bg-card/85 p-4 shadow-sm backdrop-blur-sm"
+			className="motion-soft flex flex-col gap-4 rounded-3xl border border-border/80 bg-card/85 p-4 shadow-sm backdrop-blur-sm"
+			style={{ animationDelay: "160ms" }}
 		>
 			<fieldset className="flex items-center justify-between gap-3 border-0 p-0">
 				<legend className="sr-only">Cantidad</legend>
@@ -91,7 +92,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
 			</Button>
 
 			{quantityInCart > 0 ? (
-				<output className="flex items-center justify-between gap-3 rounded-2xl bg-secondary/80 px-4 py-3 text-sm text-secondary-foreground">
+				<output className="motion-fade flex items-center justify-between gap-3 rounded-2xl bg-secondary/80 px-4 py-3 text-sm text-secondary-foreground">
 					<span className="flex items-center gap-2 font-medium">
 						<CheckCircle2
 							className="size-4 shrink-0 text-primary"

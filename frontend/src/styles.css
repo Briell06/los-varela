@@ -164,7 +164,6 @@
   }
 
   .mobile-nav-pill {
-    view-transition-name: mobile-bottom-nav;
     box-shadow:
       0 18px 40px -14px rgba(4, 16, 11, 0.34),
       0 6px 14px -6px rgba(4, 16, 11, 0.16),
@@ -180,6 +179,26 @@
 
   .motion-rise {
     animation: rise-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .page-enter {
+    animation: page-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .motion-soft {
+    animation: soft-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .motion-card {
+    animation: card-enter 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .motion-fade {
+    animation: fade-in 280ms ease-out both;
+  }
+
+  .motion-nav {
+    animation: nav-enter 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .back-to-top {
@@ -224,6 +243,59 @@
   to {
     opacity: 1;
     filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes soft-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes nav-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
     transform: translateY(0);
   }
 }
@@ -278,34 +350,18 @@
   }
 }
 
-::view-transition-group(*) {
-  animation-duration: 320ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Keep the persistent mobile navbar above shared image transitions. */
-::view-transition-group(mobile-bottom-nav) {
-  z-index: 100;
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 220ms;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .motion-rise,
+  .page-enter,
+  .motion-soft,
+  .motion-card,
+  .motion-fade,
+  .motion-nav,
   .motion-media,
   .motion-drift,
   .brand-glow,
   .scroll-reveal,
   .back-to-top {
-    animation: none !important;
-  }
-
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
     animation: none !important;
   }
 }

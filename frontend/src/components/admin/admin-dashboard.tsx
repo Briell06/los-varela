@@ -280,8 +280,8 @@ export function AdminDashboard({ token }: AdminDashboardProps) {
 	};
 
 	return (
-		<div className="landing-atmosphere flex flex-col gap-5 py-1">
-			<header className="flex flex-col gap-4">
+		<div className="landing-atmosphere page-enter flex flex-col gap-5 py-1">
+			<header className="motion-soft flex flex-col gap-4">
 				<div className="flex items-center justify-between gap-3">
 					<Link
 						to="/"
@@ -328,25 +328,34 @@ export function AdminDashboard({ token }: AdminDashboardProps) {
 
 			<section
 				aria-label="Resumen del catálogo"
-				className="grid grid-cols-2 gap-2.5 sm:grid-cols-4"
+				className="motion-soft grid grid-cols-2 gap-2.5 sm:grid-cols-4"
+				style={{ animationDelay: "70ms" }}
 			>
-				<StatCard label="Productos" value={products.length} icon={Package} />
-				<StatCard label="Activos" value={activeProducts} icon={Eye} />
+				<StatCard
+					label="Productos"
+					value={products.length}
+					icon={Package}
+					index={0}
+				/>
+				<StatCard label="Activos" value={activeProducts} icon={Eye} index={1} />
 				<StatCard
 					label="Categorías"
 					value={categories.length}
 					icon={LayoutGrid}
+					index={2}
 				/>
 				<StatCard
 					label="Productos ocultos"
 					value={inactiveProducts}
 					icon={EyeOff}
+					index={3}
 				/>
 			</section>
 
 			<nav
 				aria-label="Secciones de administración"
-				className="grid grid-cols-2 gap-1 rounded-full border border-border/80 bg-card p-1 shadow-sm"
+				className="motion-soft grid grid-cols-2 gap-1 rounded-full border border-border/80 bg-card p-1 shadow-sm"
+				style={{ animationDelay: "110ms" }}
 			>
 				<Link
 					to="/admin"
@@ -1096,13 +1105,18 @@ function StatCard({
 	label,
 	value,
 	icon: Icon,
+	index,
 }: {
 	label: string;
 	value: number;
 	icon: LucideIcon;
+	index: number;
 }) {
 	return (
-		<div className="flex items-center gap-3 rounded-2xl border border-border/80 bg-card p-3 shadow-sm">
+		<div
+			className="motion-card flex items-center gap-3 rounded-2xl border border-border/80 bg-card p-3 shadow-sm transition-shadow duration-300 hover:shadow-md"
+			style={{ animationDelay: `${80 + index * 45}ms` }}
+		>
 			<span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
 				<Icon className="size-4" aria-hidden="true" />
 			</span>
@@ -1122,7 +1136,7 @@ export function AdminCatalogSkeleton() {
 	return (
 		<output
 			aria-label="Cargando administración"
-			className="flex flex-col gap-4"
+			className="motion-fade flex flex-col gap-4"
 		>
 			<div className="flex items-center justify-between gap-3">
 				<Skeleton className="h-8 w-40 rounded-full" />

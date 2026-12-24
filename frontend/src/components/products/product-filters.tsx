@@ -182,7 +182,7 @@ export function ProductFilters({
 				<form
 					id="product-advanced-filters"
 					noValidate
-					className="flex flex-col gap-3 border-t border-border/70 pt-3"
+					className="motion-fade flex flex-col gap-3 border-t border-border/70 pt-3"
 					onSubmit={(event) => {
 						event.preventDefault();
 						event.stopPropagation();

@@ -5,13 +5,13 @@ import { Button } from "#/components/ui/button";
 import type { Product } from "#/lib/api/schemas";
 import { useCartStore } from "#/lib/cart-store";
 import { formatPrice } from "#/lib/format";
+import { cn } from "#/lib/utils";
 
 interface ProductCardProps {
 	product: Product;
 	index: number;
 	className?: string;
 	eager?: boolean;
-	sharedTransition?: boolean;
 }
 
 export function ProductCard({
@@ -19,7 +19,6 @@ export function ProductCard({
 	index,
 	className,
 	eager = true,
-	sharedTransition = true,
 }: ProductCardProps) {
 	const addItem = useCartStore((state) => state.addItem);
 	const fakePrice = product.fake_price;
@@ -29,7 +28,10 @@ export function ProductCard({
 			: null;
 
 	return (
-		<li className={className}>
+		<li
+			className={cn("motion-card", className)}
+			style={{ animationDelay: `${Math.min(index, 7) * 40}ms` }}
+		>
 			<article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md">
 				<div className="relative aspect-square overflow-hidden bg-muted">
 					<Link
@@ -41,11 +43,6 @@ export function ProductCard({
 						<img
 							src={product.image}
 							alt={product.title}
-							style={
-								sharedTransition
-									? { viewTransitionName: `image-${product.id}` }
-									: undefined
-							}
 							width={600}
 							height={600}
 							loading={eager && index < 4 ? "eager" : "lazy"}

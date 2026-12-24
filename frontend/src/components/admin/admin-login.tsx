@@ -51,7 +51,7 @@ export function AdminLogin() {
 	});
 
 	return (
-		<div className="landing-atmosphere flex flex-col gap-5 py-3">
+		<div className="landing-atmosphere page-enter flex flex-col gap-5 py-3">
 			<header className="flex items-center justify-between gap-3">
 				<Link
 					to="/"
@@ -201,7 +201,10 @@ export function AdminLogin() {
 				</CardContent>
 			</Card>
 
-			<p className="px-2 text-center text-xs leading-relaxed text-muted-foreground">
+			<p
+				className="motion-soft px-2 text-center text-xs leading-relaxed text-muted-foreground"
+				style={{ animationDelay: "160ms" }}
+			>
 				La sesión se guarda únicamente en este dispositivo. Puedes cerrarla
 				cuando quieras desde el panel.
 			</p>

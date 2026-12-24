@@ -187,7 +187,11 @@ export function DeliveryInfoForm() {
 	});
 
 	return (
-		<section aria-labelledby="delivery-info-heading">
+		<section
+			aria-labelledby="delivery-info-heading"
+			className="motion-soft"
+			style={{ animationDelay: "80ms" }}
+		>
 			<Card className="gap-0 overflow-hidden rounded-3xl border-border/80 bg-card/85 py-0 shadow-sm backdrop-blur-sm">
 				<CardHeader className="border-b border-border/70 bg-secondary/35 px-4 py-4">
 					<div className="flex items-start gap-3">
@@ -459,7 +463,7 @@ export function DeliveryInfoForm() {
 								{isSaved ? (
 									<output
 										aria-live="polite"
-										className="flex items-center gap-1.5 text-sm font-medium text-primary"
+										className="motion-fade flex items-center gap-1.5 text-sm font-medium text-primary"
 									>
 										<CheckCircle2
 											className="size-4 shrink-0"
