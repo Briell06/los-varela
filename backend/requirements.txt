@@ -7,6 +7,7 @@ django==5.2.3
 django-cors-headers==4.7.0
 django-filter==26.2
 djangorestframework==3.16.0
+gunicorn==27.0.1
 mypy-extensions==1.1.0
 packaging==25.0
 pathspec==0.12.1
@@ -15,3 +16,4 @@ platformdirs==4.3.8
 sqlparse==0.5.3
 typing-extensions==4.14.0
 tzdata==2025.2
+whitenoise==6.12.0

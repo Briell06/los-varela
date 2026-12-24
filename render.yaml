@@ -1,0 +1,54 @@
+# Los Varela storefront: Django API + TanStack Start web service.
+# Free web services use an ephemeral filesystem, so SQLite and uploaded media
+# reset on redeploys/restarts. Attach a persistent disk (and a paid plan) before
+# using this for real catalog data.
+services:
+  - type: web
+    name: los-varela-api
+    runtime: python
+    rootDir: backend
+    branch: master
+    region: oregon
+    plan: free
+    autoDeployTrigger: commit
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2
+    healthCheckPath: /categories/
+    buildFilter:
+      paths:
+        - backend/**
+        - render.yaml
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.10
+      - key: DEBUG
+        value: "false"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://los-varela-web.onrender.com
+
+  - type: web
+    name: los-varela-web
+    runtime: node
+    rootDir: frontend
+    branch: master
+    region: oregon
+    plan: free
+    autoDeployTrigger: commit
+    buildCommand: bun install --frozen-lockfile && bun run build
+    startCommand: node .output/server/index.mjs
+    healthCheckPath: /favicon.ico
+    buildFilter:
+      paths:
+        - frontend/**
+        - render.yaml
+    envVars:
+      - key: BUN_VERSION
+        value: 1.4.5
+      - key: VITE_API_BASE_URL
+        value: https://los-varela-api.onrender.com
+      - key: VITE_WHATSAPP_PHONE_NUMBER
+        value: "5356430214"
+      - key: ADMIN_PASSWORD
+        sync: false
