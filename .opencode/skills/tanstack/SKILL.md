@@ -26,7 +26,7 @@ Complete these steps before planning or editing code:
    - `browser` for browser verification, screenshots, console, and network inspection.
    - `view-transitions-api` for route/page transitions.
    - `clerk-setup` / `clerk-tanstack-patterns` when authentication is involved.
-   - SEO skills when route metadata, schema, or discoverability is in scope.
+   - SEO skills when route metadata, schema, or discoverability is in scope (`seo-expert` is the preferred project entry point and wraps the installed `seo` suite).
 3. **Load matching local TanStack Intent skills** from `frontend/`:
    ```bash
    bunx --no-install --package @tanstack/intent intent list

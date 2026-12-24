@@ -9,9 +9,18 @@ import { formatPrice } from "#/lib/format";
 interface ProductCardProps {
 	product: Product;
 	index: number;
+	className?: string;
+	eager?: boolean;
+	sharedTransition?: boolean;
 }
 
-export function ProductCard({ product, index }: ProductCardProps) {
+export function ProductCard({
+	product,
+	index,
+	className,
+	eager = true,
+	sharedTransition = true,
+}: ProductCardProps) {
 	const addItem = useCartStore((state) => state.addItem);
 	const fakePrice = product.fake_price;
 	const discount =
@@ -20,7 +29,7 @@ export function ProductCard({ product, index }: ProductCardProps) {
 			: null;
 
 	return (
-		<li className="product-card">
+		<li className={className}>
 			<article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md">
 				<div className="relative aspect-square overflow-hidden bg-muted">
 					<Link
@@ -32,9 +41,14 @@ export function ProductCard({ product, index }: ProductCardProps) {
 						<img
 							src={product.image}
 							alt={product.title}
+							style={
+								sharedTransition
+									? { viewTransitionName: `image-${product.id}` }
+									: undefined
+							}
 							width={600}
 							height={600}
-							loading={index < 4 ? "eager" : "lazy"}
+							loading={eager && index < 4 ? "eager" : "lazy"}
 							fetchPriority={index < 2 ? "high" : undefined}
 							decoding="async"
 							className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"

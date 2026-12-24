@@ -34,6 +34,7 @@ Load the mandatory skills first, then load each conditional skill below only whe
 | `clerk-billing` | Clerk Billing, subscription plans, pricing tables, and entitlements. |
 | `clerk-webhooks` | Clerk webhook verification and event syncing. |
 | `clerk-testing` | End-to-end testing of Clerk auth flows. |
+| `seo-expert` | Preferred SEO workflow for any search-visibility/SEO task in this repo; wraps `seo` + `seo-*` specialists and connects them to frontend/TanStack implementation. |
 | `seo` | Entry-point router for SEO audits, content, technical SEO, schema, and visibility work. |
 | `seo-page` / `seo-technical` / `seo-content` / `seo-audit` | Single-page, technical, content, or full-site SEO reviews. |
 | `seo-schema` / `seo-images` / `seo-sitemap` / `seo-hreflang` | Structured data, image SEO, sitemaps, or international SEO. |
@@ -53,6 +54,8 @@ Do not load unrelated backend, infrastructure, database, or billing skills unles
 ## Loading protocol
 
 1. Load `ui-ux-pro-max`, `frontend-design`, and `react-best-practices`.
-2. Inspect the task for conditional triggers.
-3. Load matching conditional skills before editing.
-4. Follow the specialist skill for its domain; reconcile its guidance with `DESIGN.md`, `CONTEXT.md`, and the user's request.
+2. Read `references/quality-gates.md` for the must-have quality baseline.
+3. Inspect the task for conditional triggers.
+4. Load matching installed conditional skills before editing.
+5. Follow the specialist skill for its domain; reconcile its guidance with `DESIGN.md`, `CONTEXT.md`, and the user's request.
+6. Optional external candidates are listed in `references/recommended-external-skills.md`; they are not installed. Do not claim to load them unless they are present in the host's skill list and were verified.

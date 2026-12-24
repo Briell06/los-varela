@@ -30,7 +30,7 @@ Use exact skill IDs when loading related skills, and load only the ones whose tr
 | `clerk-tanstack-patterns` | Clerk auth in a TanStack Start app. |
 | `clerk-custom-ui` | Custom sign-in/sign-up flows, themes, and hooks. |
 | `clerk-orgs`, `clerk-billing`, `clerk-webhooks`, `clerk-testing` | Organizations, billing, webhook sync, or auth E2E tests when in scope. |
-| `seo` and specific `seo-*` skills | Route metadata, structured data, sitemaps, content SEO, or technical SEO work. |
+| `seo-expert` and specific `seo-*` skills | Route metadata, structured data, sitemaps, content SEO, technical SEO, or any project SEO workflow (`seo-expert` wraps the installed `seo` suite). |
 | `context7-mcp` | Any framework/library API work outside TanStack too, when current docs are required. |
 
 ## Supporting skills and tools
