@@ -9,17 +9,35 @@ from api.serializer import CategorySerializer, ProductSerializer
 
 class CategoryViewSet(viewsets.ModelViewSet):
     serializer_class = CategorySerializer
-    queryset = Category.objects.filter(is_active=True).order_by("title")
+    queryset = Category.objects.all().order_by("title")
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        include_inactive = self.request.query_params.get(
+            "include_inactive", ""
+        ).lower() in {"1", "true", "yes"}
+        if not include_inactive:
+            queryset = queryset.filter(is_active=True)
+        return queryset
 
 
 class ProductViewSet(viewsets.ModelViewSet):
     serializer_class = ProductSerializer
     queryset = (
-        Product.objects.filter(is_active=True)
+        Product.objects.all()
         .select_related("category")
         .order_by("-updated_at")
     )
     filterset_class = ProductFilter
     search_fields = ("title", "description", "category__title")
-    ordering_fields = ("price", "created_at", "updated_at")
+    ordering_fields = ("price", "title", "created_at", "updated_at")
     ordering = ["-updated_at"]
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        include_inactive = self.request.query_params.get(
+            "include_inactive", ""
+        ).lower() in {"1", "true", "yes"}
+        if not include_inactive:
+            queryset = queryset.filter(is_active=True)
+        return queryset

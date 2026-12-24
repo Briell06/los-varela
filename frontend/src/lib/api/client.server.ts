@@ -51,10 +51,9 @@ export function buildQueryString(params: QueryParams = {}): string {
 	return query ? `?${query}` : "";
 }
 
-interface ApiGetOptions<TSchema extends z.ZodType> {
-	schema: TSchema;
-	params?: QueryParams;
-	signal?: AbortSignal;
+function buildUrl(path: string, params?: QueryParams): string {
+	const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+	return `${getApiBaseUrl()}${normalizedPath}${buildQueryString(params)}`;
 }
 
 async function readResponseBody(response: Response): Promise<unknown> {
@@ -98,18 +97,33 @@ function extractErrorMessage(details: unknown): string | null {
 	return null;
 }
 
-export async function apiGet<TSchema extends z.ZodType>(
+interface RequestOptions {
+	params?: QueryParams;
+	signal?: AbortSignal;
+	body?: FormData | Record<string, unknown>;
+}
+
+async function performRequest(
 	path: string,
-	{ schema, params, signal }: ApiGetOptions<TSchema>,
-): Promise<z.output<TSchema>> {
-	const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-	const url = `${getApiBaseUrl()}${normalizedPath}${buildQueryString(params)}`;
+	method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE",
+	{ params, signal, body }: RequestOptions = {},
+): Promise<Response> {
+	const headers = new Headers({ Accept: "application/json" });
+	let requestBody: BodyInit | undefined;
+
+	if (body instanceof FormData) {
+		requestBody = body;
+	} else if (body !== undefined) {
+		headers.set("Content-Type", "application/json");
+		requestBody = JSON.stringify(body);
+	}
 
 	let response: Response;
 	try {
-		response = await fetch(url, {
-			method: "GET",
-			headers: { Accept: "application/json" },
+		response = await fetch(buildUrl(path, params), {
+			method,
+			headers,
+			body: requestBody,
 			signal,
 		});
 	} catch (error) {
@@ -127,6 +141,13 @@ export async function apiGet<TSchema extends z.ZodType>(
 		throw new ApiError(message, response.status, details);
 	}
 
+	return response;
+}
+
+async function parseResponse<TSchema extends z.ZodType>(
+	response: Response,
+	schema: TSchema,
+): Promise<z.output<TSchema>> {
 	let payload: unknown;
 	try {
 		payload = await response.json();
@@ -148,4 +169,42 @@ export async function apiGet<TSchema extends z.ZodType>(
 	}
 
 	return parsed.data;
+}
+
+interface ApiGetOptions<TSchema extends z.ZodType> {
+	schema: TSchema;
+	params?: QueryParams;
+	signal?: AbortSignal;
+}
+
+export async function apiGet<TSchema extends z.ZodType>(
+	path: string,
+	{ schema, params, signal }: ApiGetOptions<TSchema>,
+): Promise<z.output<TSchema>> {
+	const response = await performRequest(path, "GET", { params, signal });
+	return parseResponse(response, schema);
+}
+
+interface ApiSendOptions<TSchema extends z.ZodType> extends RequestOptions {
+	method: "POST" | "PATCH" | "PUT";
+	schema: TSchema;
+}
+
+export async function apiSend<TSchema extends z.ZodType>(
+	path: string,
+	{ method, schema, params, signal, body }: ApiSendOptions<TSchema>,
+): Promise<z.output<TSchema>> {
+	const response = await performRequest(path, method, {
+		params,
+		signal,
+		body,
+	});
+	return parseResponse(response, schema);
+}
+
+export async function apiDelete(
+	path: string,
+	{ params, signal }: Pick<RequestOptions, "params" | "signal"> = {},
+): Promise<void> {
+	await performRequest(path, "DELETE", { params, signal });
 }

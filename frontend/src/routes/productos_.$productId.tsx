@@ -72,7 +72,7 @@ export const Route = createFileRoute("/productos_/$productId")({
 						offers: {
 							"@type": "Offer",
 							price: product.price,
-							priceCurrency: "MXN",
+							priceCurrency: "USD",
 							availability: "https://schema.org/InStock",
 						},
 					}),

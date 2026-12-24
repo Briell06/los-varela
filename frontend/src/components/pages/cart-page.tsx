@@ -1,5 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { ShoppingCart } from "lucide-react";
+import { ArrowRight, ShoppingCart } from "lucide-react";
+import { CartItemCard } from "#/components/cart/cart-item-card";
+import { CartSummary } from "#/components/cart/cart-summary";
+import { DeliveryInfoForm } from "#/components/cart/delivery-info-form";
+import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import {
 	Empty,
@@ -9,25 +13,47 @@ import {
 	EmptyMedia,
 	EmptyTitle,
 } from "#/components/ui/empty";
-import { selectTotalItems, useCartStore } from "#/lib/cart-store";
+import {
+	selectSubtotal,
+	selectTotalItems,
+	useCartStore,
+} from "#/lib/cart-store";
+import { selectShippingLocation, useUserStore } from "#/lib/user-store";
 
 export function CartPage() {
 	const items = useCartStore((state) => state.items);
 	const removeItem = useCartStore((state) => state.removeItem);
+	const setQuantity = useCartStore((state) => state.setQuantity);
 	const clearCart = useCartStore((state) => state.clearCart);
 	const totalItems = useCartStore(selectTotalItems);
+	const subtotal = useCartStore(selectSubtotal);
+	const receiverName = useUserStore((state) => state.receiverName);
+	const senderPhone = useUserStore((state) => state.senderPhone);
+	const receiverPhone = useUserStore((state) => state.receiverPhone);
+	const addressId = useUserStore((state) => state.addressId);
+	const shippingLocation = useUserStore(selectShippingLocation);
 
 	return (
-		<div className="flex flex-col gap-6">
-			<header className="flex flex-col gap-1.5">
-				<h1 className="font-display text-3xl font-semibold tracking-tight">
-					Carrito
-				</h1>
-				<p className="text-sm text-muted-foreground">
-					{totalItems === 0
-						? "Aún no tienes productos en tu carrito."
-						: `${totalItems} ${totalItems === 1 ? "artículo" : "artículos"} en tu carrito.`}
-				</p>
+		<div className="flex flex-col gap-5">
+			<header className="flex items-end justify-between gap-3">
+				<div className="flex flex-col gap-1">
+					<h1 className="font-display text-3xl font-semibold tracking-tight">
+						Carrito
+					</h1>
+					<p className="text-sm text-muted-foreground">
+						{items.length === 0
+							? "Aún no tienes productos en tu carrito."
+							: "Revisa tu selección antes de continuar."}
+					</p>
+				</div>
+				{totalItems > 0 ? (
+					<Badge
+						variant="secondary"
+						className="mb-0.5 shrink-0 rounded-full px-2.5 py-1 text-xs"
+					>
+						{totalItems} {totalItems === 1 ? "artículo" : "artículos"}
+					</Badge>
+				) : null}
 			</header>
 
 			{items.length === 0 ? (
@@ -44,38 +70,50 @@ export function CartPage() {
 						</EmptyDescription>
 					</EmptyHeader>
 					<EmptyContent>
-						<Button asChild className="h-11">
-							<Link to="/productos">Ver productos</Link>
+						<Button asChild className="h-12 rounded-full px-5">
+							<Link to="/productos">
+								Ver productos
+								<ArrowRight data-icon="inline-end" aria-hidden="true" />
+							</Link>
 						</Button>
 					</EmptyContent>
 				</Empty>
 			) : (
 				<>
-					<ul className="flex flex-col gap-3">
-						{items.map((item) => (
-							<li
-								key={item.productId}
-								className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4"
-							>
-								<div className="min-w-0">
-									<p className="truncate text-sm font-semibold">{item.title}</p>
-									<p className="text-xs text-muted-foreground">
-										Cantidad: {item.quantity}
-									</p>
-								</div>
-								<Button
-									variant="ghost"
-									size="sm"
-									onClick={() => removeItem(item.productId)}
-								>
-									Quitar
-								</Button>
-							</li>
-						))}
-					</ul>
-					<Button variant="outline" className="h-11" onClick={clearCart}>
-						Vaciar carrito
-					</Button>
+					<section
+						aria-labelledby="cart-items-heading"
+						className="flex flex-col gap-3"
+					>
+						<h2 id="cart-items-heading" className="sr-only">
+							Productos en tu carrito
+						</h2>
+						<ul className="flex flex-col gap-3">
+							{items.map((item) => (
+								<CartItemCard
+									key={item.productId}
+									item={item}
+									onRemove={removeItem}
+									onQuantityChange={setQuantity}
+								/>
+							))}
+						</ul>
+					</section>
+
+					<DeliveryInfoForm />
+
+					<CartSummary
+						items={items}
+						userInfo={{
+							receiverName,
+							senderPhone,
+							receiverPhone,
+							addressId,
+						}}
+						totalItems={totalItems}
+						subtotal={subtotal}
+						shippingLocation={shippingLocation}
+						onClearCart={clearCart}
+					/>
 				</>
 			)}
 		</div>

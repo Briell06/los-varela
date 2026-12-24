@@ -159,6 +159,9 @@ __pycache__/
 media
 static
 
+# Local agent/tooling configuration
+.opencode/
+
 # Frontend
 node_modules
 .DS_Store

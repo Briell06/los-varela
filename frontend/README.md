@@ -58,7 +58,7 @@ The root `package.json` also provides a `shadcn` CLI devDependency and `opencode
 
 ## API
 
-The Django backend runs by default at `http://localhost:8000` (see `backend/README.md`). Set `VITE_API_BASE_URL` to override the base URL (defaults to `http://localhost:8000`).
+The Django backend runs by default at `http://localhost:8000` (see `backend/README.md`). Set `VITE_API_BASE_URL` to override the base URL (defaults to `http://localhost:8000`). All product prices are in **USD** and formatted via `formatPrice` (`src/lib/format.ts`).
 
 API access and TanStack Query helpers live in `src/lib/api/`:
 - `client.server.ts` — server-only fetch client with error handling and Zod response validation.
@@ -70,6 +70,8 @@ API access and TanStack Query helpers live in `src/lib/api/`:
   - `productsInfiniteQueryOptions`, `useInfiniteProducts` (`useInfiniteQuery`)
   - `productQueryOptions`, `useSuspenseProduct` (`useSuspenseQuery`)
 - `categories.ts` — `categoriesQueryOptions`, `useCategories` (`useQuery`) for the complete category list.
+- `admin.server.ts` / `admin.functions.ts` — admin password verification (`ADMIN_PASSWORD`), token validation, full catalog fetch (`include_inactive=true`), and CRUD server functions for products/categories.
+- `admin.ts` — admin catalog query and mutation hooks with cache invalidation for admin and public product/category queries.
 - `query-config.ts` — `QUERY_CACHE_TIME` set to 30 minutes (`staleTime` and `gcTime`), applied in the root `QueryClient` defaults and query options.
 
 Categories no longer include nested products. Category products are fetched through the products endpoint using the `category` search/query parameter (UUID): `/products/?category=<category-uuid>`.
@@ -87,11 +89,27 @@ const products = data.pages.flatMap((page) => page.results);
 ```
 
 Route data loading:
-- `src/routes/productos.tsx` validates `category`, `search`, `min_price`, `max_price`, and `ordering` search params with `productSearchSchema`, derives `loaderDeps`, and prefetches the first infinite-scroll page with `context.queryClient.infiniteQuery(productsInfiniteQueryOptions(deps))`.
+- `src/routes/productos.tsx` validates `category`, `search`, `min_price`, `max_price`, and `ordering` search params with `productSearchSchema`, derives `loaderDeps`, and prefetches the first infinite-scroll page with `context.queryClient.infiniteQuery(productsInfiniteQueryOptions(deps))`. The storefront filter panel exposes search, category chips, price range (min/max), and ordering (`Recomendados`, recientes, precio, nombre).
 - `src/routes/categorias.tsx` loads all categories with `context.queryClient.query(categoriesQueryOptions())`.
 - `src/routes/productos_.$productId.tsx` loads product detail from the path param with `productQueryOptions(params.productId)`.
 
 Frontend routes (URL paths) are in Spanish: `/productos`, `/productos/$productId`, `/categorias`, `/carrito`. Backend API endpoints remain English (`/products/`, `/categories/`).
+
+## Administración (`/admin`)
+
+- Set the server-only `ADMIN_PASSWORD` environment variable (see `.env.example`). It is read in server functions via `process.env` and is never exposed to the client.
+- `/admin` shows a TanStack Form password prompt when there is no persisted session. Successful login returns an HMAC token derived from `ADMIN_PASSWORD`; the token is stored in Zustand persist under `los-varela-admin` (localStorage), so the admin does not need to enter the password again until logging out. Changing `ADMIN_PASSWORD` invalidates existing tokens.
+- The admin dashboard manages products and categories (create, edit, delete, toggle visibility) using server functions protected by token validation, multipart uploads for images, and TanStack Query mutations that invalidate both admin and public catalog caches. Admin product search filters include visibility (todos/activos/ocultos), category, text search, and ordering. Product slugs are generated automatically from the product name; opening a create/edit form scrolls it into view.
+- Admin catalog fetches include inactive products/categories via `include_inactive=true`; storefront queries remain active-only.
+
+## Carrito y compra por WhatsApp
+
+- `src/lib/cart-store.ts` persists cart items in Zustand under `los-varela-cart`; `src/lib/user-store.ts` persists delivery details under `los-varela-user` (receiver name, E.164 phone numbers, and delivery location id).
+- `src/lib/delivery-locations.ts` defines the delivery locations and their fees; the selected fee is added to the cart summary total.
+- `src/lib/phone.ts` formats and validates US (`+1`) and Cuban (`+53`) phone numbers as the user types using `libphonenumber-js`.
+- `src/components/cart/delivery-info-form.tsx` validates delivery details with TanStack Form and Zod; saved details prefill the form on future visits.
+- `src/lib/whatsapp.ts` builds the order message and `wa.me` URL with all cart items, quantities, unit/line prices, subtotal, shipping location and cost, total, receiver name, both phone numbers, and delivery address.
+- Set `VITE_WHATSAPP_PHONE_NUMBER` to the destination WhatsApp number in international digits-only format (for example `5355123456`). Because it is a Vite client variable, it is read at dev/build time; restart the dev server or rebuild after changing it. When it is missing or invalid, the cart shows a disabled WhatsApp purchase button with an explanatory note. The button is also disabled until the delivery address is selected and the delivery form has been saved.
 
 ## Deployment
 

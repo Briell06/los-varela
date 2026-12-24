@@ -17,8 +17,8 @@ UI copy and domain labels are **Spanish (Mexico)** (`LANGUAGE_CODE = "es-mx"`). 
 - API (`backend/api/urls.py`, `views.py`, `serializer.py`):
   - Root-mounted DRF router: `/categories/` and `/products/`, plus `/admin/`.
   - `CategoryViewSet` lists active categories ordered by title (paginated globally with `PageNumberPagination`).
-  - `ProductViewSet` lists active products; supports `category`, `min_price`/`max_price`, `search`, `ordering` (`price`, `created_at`, `updated_at`), and pagination (`page`, 12 per page). Default ordering is `-updated_at`.
-  - Current serializers: `ProductSerializer.category` is a read-only `StringRelatedField` (category title, not UUID); `CategorySerializer` exposes category fields only (no nested products). API decimals are returned as numbers (`COERCE_DECIMAL_TO_STRING = False`).
+  - `ProductViewSet` lists active products; supports `category`, `min_price`/`max_price`, `search`, `ordering` (`price`, `title`, `created_at`, `updated_at`), and pagination (`page`, 12 per page). Default ordering is `-updated_at`.
+  - Current serializers: `ProductSerializer.category` is a read-only `StringRelatedField` (category title, not UUID) and `category_id` accepts/returns the category UUID; `CategorySerializer` exposes category fields only (no nested products). API decimals are returned as numbers (`COERCE_DECIMAL_TO_STRING = False`).
   - DRF configured with `PageNumberPagination` (`PAGE_SIZE = 12`) and default filter backends `DjangoFilterBackend`, `SearchFilter`, `OrderingFilter`; `django-filter==26.2` is installed and documented in `backend/README.md`.
   - No auth/permissions configured — public write access exists on the ModelViewSets. Restrict writes before exposing the storefront publicly.
 - Media is served in development from `backend/media/` (`category_images/`, `product_images/`); Pillow is required for `ImageField`.
@@ -44,20 +44,19 @@ UI copy and domain labels are **Spanish (Mexico)** (`LANGUAGE_CODE = "es-mx"`). 
 
 ### Backend remaining additions
 
-1. **Serializer category identity:** expose enough category identity (e.g. id/slug/title) for frontend filtering/navigation rather than title only.
-2. **Permissions:** restrict writes to authenticated/admin users.
+1. **Permissions:** restrict backend writes to authenticated/admin users (the `/admin` frontend panel already gates its server functions with `ADMIN_PASSWORD`, but the DRF endpoints remain publicly writable).
 
 Implemented backend API additions: DRF `PageNumberPagination` (`PAGE_SIZE = 12`), `django-filter` + DRF search/ordering (`category`, `min_price`/`max_price`, `search`, `ordering` by `price`/`created_at`/`updated_at`), and API tests in `backend/api/tests.py`. See `backend/README.md` for query params.
 
 ### Frontend architecture
 
-- **Routing:** TanStack Router file-based routes under `src/routes` (route tree is generated; never edit `src/routeTree.gen.ts`). Frontend URL routes are in **Spanish**: `/productos`, `/productos/$productId`, `/categorias`, `/carrito` (backend API endpoints remain English). Use router search params/loaders for catalog filters, pagination, product slug pages, and cart routes.
+- **Routing:** TanStack Router file-based routes under `src/routes` (route tree is generated; never edit `src/routeTree.gen.ts`). Frontend URL routes are in **Spanish**: `/productos`, `/productos/$productId`, `/categorias`, `/carrito` (plus the private `/admin` panel); backend API endpoints remain English. Use router search params/loaders for catalog filters, pagination, product slug pages, and cart routes.
 - **Server state:** TanStack Query for all API reads/mutations (products, categories, filters, pagination). Centralize API client/query options under `src/lib` or feature folders; keep query keys consistent and typed.
 - **Client/global state:** Zustand for local UI state such as the shopping cart and persisted preferences; do not mirror server data in Zustand.
 - **Validation:** Zod schemas for API response parsing, search params, forms, and cart payloads. TanStack Form is available for forms.
 - **UI:** shadcn/ui components + Tailwind CSS v4; `lucide-react` icons. Prefer composing existing `src/components/ui` primitives over custom raw elements.
 - **Lint/format:** Biome (tabs, double quotes, organized imports). `src/routeTree.gen.ts` and `src/styles.css` are excluded from Biome checks.
-- **Language:** Spanish (Mexico) UI strings. Currency formatting/checkout details are not defined yet — confirm before hard-coding currency or tax rules.
+- **Language:** Spanish (Mexico) UI strings. Prices are in **USD** and formatted consistently via `formatPrice` (`Intl.NumberFormat` with `currency: "USD"`); tax/checkout rules remain undefined — confirm before hard-coding them.
 - **Mobile-first (primary target):** the storefront is mainly designed for mobile devices. Use a **bottom mobile navbar** for primary navigation, and build four main pages: landing/home, products, categories, and cart. The **cart nav item is always present**; its badge/count appears when the cart has at least one item. Desktop/PC users get a **simple UI** (functional, uncluttered layout) — it is a secondary target, not the primary experience.
 - **Core storefront flows to build:** landing page, products page (with category/search/price filters and pagination), categories page, product detail (by slug), cart page (Zustand), mobile bottom navbar, loading/empty/error states. Cart nav item is always visible. Backend API base URL should be configurable (do not hard-code production URLs in components).
 

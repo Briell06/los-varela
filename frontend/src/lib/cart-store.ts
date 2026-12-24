@@ -108,3 +108,6 @@ export const useCartStore = create<CartState>()(
 
 export const selectTotalItems = (state: CartState) =>
 	state.items.reduce((total, item) => total + item.quantity, 0);
+
+export const selectSubtotal = (state: CartState) =>
+	state.items.reduce((total, item) => total + item.price * item.quantity, 0);

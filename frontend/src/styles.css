@@ -164,6 +164,7 @@
   }
 
   .mobile-nav-pill {
+    view-transition-name: mobile-bottom-nav;
     box-shadow:
       0 18px 40px -14px rgba(4, 16, 11, 0.34),
       0 6px 14px -6px rgba(4, 16, 11, 0.16),
@@ -280,6 +281,11 @@
 ::view-transition-group(*) {
   animation-duration: 320ms;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Keep the persistent mobile navbar above shared image transitions. */
+::view-transition-group(mobile-bottom-nav) {
+  z-index: 100;
 }
 
 ::view-transition-old(root),

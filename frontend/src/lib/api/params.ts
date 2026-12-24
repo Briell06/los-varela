@@ -3,6 +3,8 @@ import { z } from "zod";
 export const productOrderingValues = [
 	"price",
 	"-price",
+	"title",
+	"-title",
 	"created_at",
 	"-created_at",
 	"updated_at",

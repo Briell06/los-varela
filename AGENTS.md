@@ -49,8 +49,8 @@ Key facts:
 - Apps: `config` (settings/urls/wsgi) + `api`. `manage.py` sets `DJANGO_SETTINGS_MODULE=config.settings`.
 - Routes from `api.urls` mount at root: DRF router serves `/categories/`, `/products/`; Django admin is `/admin/`.
 - `Category` and `Product` use UUID PKs, `is_active` soft-hiding, Spanish admin/model labels (`es-mx`), images under `media/`. `Product` has `price` and optional compare-at `fake_price`.
-- `ProductSerializer.category` is a read-only `StringRelatedField` returning the category title (not UUID); `CategorySerializer` returns category fields only (no nested products — fetch category products with `/products/?category=<uuid>`). Decimals are returned as numbers (`COERCE_DECIMAL_TO_STRING: False`).
-- Product list supports `category` (UUID), `min_price`/`max_price`, `search` (title, description, category title), `ordering` (`price`, `created_at`, `updated_at`), and `page` pagination (12/page, DRF `PageNumberPagination`). Uses `django-filter` + DRF `SearchFilter`/`OrderingFilter`; see `backend/README.md`.
+- `ProductSerializer.category` is a read-only `StringRelatedField` returning the category title (not UUID) and `category_id` accepts/returns the category UUID; `CategorySerializer` returns category fields only (no nested products — fetch category products with `/products/?category=<uuid>`). Decimals are returned as numbers (`COERCE_DECIMAL_TO_STRING: False`).
+- Product list supports `category` (UUID), `min_price`/`max_price`, `search` (title, description, category title), `ordering` (`price`, `title`, `created_at`, `updated_at`), and `page` pagination (12/page, DRF `PageNumberPagination`). Uses `django-filter` + DRF `SearchFilter`/`OrderingFilter`; see `backend/README.md`.
 - API tests exist in `api/tests.py`; auth/permissions are still not configured. ModelViewSets currently allow public writes — restrict before public exposure.
 - DB uses `dj_database_url`: `DATABASE_URL` overrides `backend/db.sqlite3`.
 - CORS allows `http://localhost:3000` and `https://los-varela.vercel.app`; `ALLOWED_HOSTS` includes `losvarelaadmin.pythonanywhere.com`. Keep in sync with deployment.
@@ -75,6 +75,7 @@ Key facts:
 - `bun run generate-routes` is just an alias for `vite build`; routes regenerate during dev/build.
 - Router created in `src/router.tsx` via `getRouter()`; TanStack Query SSR wiring is in `src/integrations/tanstack-query/root-provider.tsx`, query client passed via router context (`MyRouterContext` in `__root.tsx`).
 - Planned/required stack: TanStack Query for server state, TanStack Router for routes/search params, **Zustand** for client/global state (not installed yet — add with bun), Zod for validation (installed), shadcn/ui + Tailwind v4 for UI, Biome for lint/format. See `CONTEXT.md`.
+- Admin panel `/admin`: TanStack Form password gate validated server-side against `ADMIN_PASSWORD`; persisted HMAC session token in Zustand (`los-varela-admin`); product/category CRUD uses token-protected server functions and TanStack Query invalidation. See `frontend/README.md`.
 - Mobile-first: the app is mainly for mobile devices with a bottom mobile navbar. Main pages: landing, products, categories, cart. Cart nav item is always present; badge/count appears when the cart has items. PC/desktop gets a simple (secondary) UI.
 - Path aliases: `#/*` is canonical (shadcn aliases); `@/*` also maps to `src/` in `tsconfig.json`; `package.json` imports defines `#/*`.
 - Biome covers `src/**`, `.vscode/**`, `index.html`, `vite.config.ts`; ignores `src/routeTree.gen.ts` and `src/styles.css` (tabs, double quotes, organized imports).

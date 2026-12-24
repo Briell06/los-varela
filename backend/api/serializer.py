@@ -5,7 +5,11 @@ from api.models import Category, Product
 
 
 class ProductSerializer(serializers.ModelSerializer):
-    category = StringRelatedField()
+    category = StringRelatedField(read_only=True)
+    category_id = serializers.PrimaryKeyRelatedField(
+        source="category",
+        queryset=Category.objects.all(),
+    )
 
     class Meta:
         model = Product
@@ -15,6 +19,7 @@ class ProductSerializer(serializers.ModelSerializer):
             "fake_price",
             "price",
             "category",
+            "category_id",
             "image",
             "is_active",
             "slug",

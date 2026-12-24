@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useInView } from "react-intersection-observer";
 import { CategorySelector } from "#/components/products/category-selector";
 import { ProductCard } from "#/components/products/product-card";
+import { ProductFilters } from "#/components/products/product-filters";
 import { ProductGridSkeleton } from "#/components/products/product-grid-skeleton";
 import { ProductSearchForm } from "#/components/products/product-search-form";
 import { Badge } from "#/components/ui/badge";
@@ -18,6 +19,7 @@ import {
 } from "#/components/ui/empty";
 import { Spinner } from "#/components/ui/spinner";
 import { useCategories } from "#/lib/api/categories";
+import type { ProductOrdering } from "#/lib/api/params";
 import { useInfiniteProducts } from "#/lib/api/products";
 
 const routeApi = getRouteApi("/productos");
@@ -50,7 +52,8 @@ export function ProductsPage() {
 		search.search ||
 			search.category ||
 			search.min_price !== undefined ||
-			search.max_price !== undefined,
+			search.max_price !== undefined ||
+			search.ordering !== undefined,
 	);
 
 	const { ref: loadMoreRef, inView } = useInView({
@@ -75,6 +78,36 @@ export function ProductsPage() {
 		void navigate({
 			to: "/productos",
 			search: (prev) => ({ ...prev, search: query || undefined }),
+			resetScroll: true,
+		});
+	};
+
+	const handleClearAdvancedFilters = () => {
+		void navigate({
+			to: "/productos",
+			search: (prev) => ({
+				...prev,
+				min_price: undefined,
+				max_price: undefined,
+				ordering: undefined,
+			}),
+			resetScroll: true,
+		});
+	};
+
+	const handleApplyFilters = (filters: {
+		min_price?: number;
+		max_price?: number;
+		ordering?: ProductOrdering;
+	}) => {
+		void navigate({
+			to: "/productos",
+			search: (prev) => ({
+				...prev,
+				min_price: filters.min_price,
+				max_price: filters.max_price,
+				ordering: filters.ordering,
+			}),
 			resetScroll: true,
 		});
 	};
@@ -117,6 +150,14 @@ export function ProductsPage() {
 					categories={categories}
 					selectedCategory={search.category}
 				/>
+				<ProductFilters
+					key={`${search.min_price ?? ""}-${search.max_price ?? ""}-${search.ordering ?? ""}`}
+					minPrice={search.min_price}
+					maxPrice={search.max_price}
+					ordering={search.ordering}
+					onApply={handleApplyFilters}
+					onClear={handleClearAdvancedFilters}
+				/>
 			</section>
 
 			<section aria-label="Listado de productos">
@@ -154,7 +195,7 @@ export function ProductsPage() {
 							<EmptyTitle className="font-display">Sin resultados</EmptyTitle>
 							<EmptyDescription>
 								No encontramos productos con esos filtros. Prueba con otra
-								búsqueda o categoría.
+								búsqueda, categoría o rango de precio.
 							</EmptyDescription>
 						</EmptyHeader>
 						{hasActiveFilters ? (

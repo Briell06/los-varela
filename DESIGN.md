@@ -84,6 +84,6 @@ These dark values prioritize legibility; adjust only with contrast checks (WCAG 
 
 - Mobile-first responsive layouts; catalog grids should adapt 1 → 2 → 3/4 columns with consistent card heights and image aspect ratios.
 - Primary target is mobile: use a bottom mobile navbar for primary nav (landing, products, categories, cart). The cart nav item is always present; its badge/count appears only when the cart has at least one item. Desktop/PC gets a simple, functional UI only.
-- Spanish (Mexico) copy and labels; prices formatted consistently once currency is confirmed.
+- Spanish (Mexico) copy and labels; prices are in USD and formatted consistently through the shared `formatPrice` helper.
 - Use `lucide-react` icons and existing shadcn primitives (`src/components/ui`) rather than new raw controls.
 - Maintain accessible focus states, labels, alt text on product/category images, and empty/loading/error states for all data views.

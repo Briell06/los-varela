@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CarritoRouteImport } from './routes/carrito'
 import { Route as CategoriasRouteImport } from './routes/categorias'
 import { Route as ProductosRouteImport } from './routes/productos'
@@ -18,6 +19,11 @@ import { Route as ProductosProductIdRouteImport } from './routes/productos_.$pro
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CarritoRoute = CarritoRouteImport.update({
@@ -43,6 +49,7 @@ const ProductosProductIdRoute = ProductosProductIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/carrito': typeof CarritoRoute
   '/categorias': typeof CategoriasRoute
   '/productos': typeof ProductosRoute
@@ -50,6 +57,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/carrito': typeof CarritoRoute
   '/categorias': typeof CategoriasRoute
   '/productos': typeof ProductosRoute
@@ -58,6 +66,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/carrito': typeof CarritoRoute
   '/categorias': typeof CategoriasRoute
   '/productos': typeof ProductosRoute
@@ -66,12 +75,24 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/carrito' | '/categorias' | '/productos' | '/productos/$productId'
+    | '/'
+    | '/admin'
+    | '/carrito'
+    | '/categorias'
+    | '/productos'
+    | '/productos/$productId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/carrito' | '/categorias' | '/productos' | '/productos/$productId'
+  to:
+    | '/'
+    | '/admin'
+    | '/carrito'
+    | '/categorias'
+    | '/productos'
+    | '/productos/$productId'
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/carrito'
     | '/categorias'
     | '/productos'
@@ -80,6 +101,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
   CarritoRoute: typeof CarritoRoute
   CategoriasRoute: typeof CategoriasRoute
   ProductosRoute: typeof ProductosRoute
@@ -93,6 +115,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/carrito': {
@@ -128,6 +157,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
   CarritoRoute: CarritoRoute,
   CategoriasRoute: CategoriasRoute,
   ProductosRoute: ProductosRoute,

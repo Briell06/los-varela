@@ -6,6 +6,7 @@ export const productSchema = z.object({
 	fake_price: z.number().nullable(),
 	price: z.number(),
 	category: z.string(),
+	category_id: z.uuid(),
 	image: z.string(),
 	is_active: z.boolean(),
 	slug: z.string(),

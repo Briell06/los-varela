@@ -38,7 +38,7 @@ Base URL `/` with DRF router:
 | `/admin/` | — | Django admin for catalog operators. |
 
 Serializers:
-- `ProductSerializer` exposes `id`, `title`, `fake_price`, `price`, `category` (read-only title string), `image`, `is_active`, `slug`, `description`, `created_at`, `updated_at`.
+- `ProductSerializer` exposes `id`, `title`, `fake_price`, `price`, `category` (read-only title string), `category_id` (writable category UUID), `image`, `is_active`, `slug`, `description`, `created_at`, `updated_at`.
 - `CategorySerializer` exposes category fields only (`id`, `title`, `image`, `is_active`, `created_at`, `updated_at`).
 
 `REST_FRAMEWORK` configures:
@@ -48,15 +48,16 @@ Serializers:
 
 ### Product list query parameters
 
-All product list results are active-only and can combine these parameters:
+All product list results are active-only by default (use `include_inactive=true` for admin catalog access) and can combine these parameters:
 
 | Parameter | Description |
 | --- | --- |
 | `category` | Category UUID exact match. |
 | `min_price` / `max_price` | Inclusive price range (`price >= min_price`, `price <= max_price`). Invalid numbers return HTTP 400. |
 | `search` | Case-insensitive search across product `title`, `description`, and category `title`. |
-| `ordering` | Comma-separated ordering fields; supports `price`, `created_at`, and `updated_at`, each optionally prefixed with `-`. Defaults to `-updated_at`. |
+| `ordering` | Comma-separated ordering fields; supports `price`, `title`, `created_at`, and `updated_at`, each optionally prefixed with `-`. Defaults to `-updated_at`. |
 | `page` | Page number for pagination (12 products per page). |
+| `include_inactive` | `true`/`1` includes inactive products (admin); category list supports the same parameter. |
 
 Examples:
 ```text
@@ -69,7 +70,6 @@ Examples:
 ## Planned API Changes
 
 Per project context:
-- Expose category identity (id/slug) alongside title for frontend filtering/navigation.
 - Restrict writes to authenticated/admin users.
 
 ## Testing

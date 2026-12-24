@@ -195,6 +195,21 @@ class ProductAPITests(APITestCase):
             ["Pantalón de mezclilla", "Lámpara de mesa", "Camisa de algodón"],
         )
 
+    def test_order_by_title(self):
+        ascending = self.client.get("/products/", {"ordering": "title"})
+        self.assertEqual(ascending.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            [product["title"] for product in ascending.json()["results"]],
+            ["Camisa de algodón", "Lámpara de mesa", "Pantalón de mezclilla"],
+        )
+
+        descending = self.client.get("/products/", {"ordering": "-title"})
+        self.assertEqual(descending.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            [product["title"] for product in descending.json()["results"]],
+            ["Pantalón de mezclilla", "Lámpara de mesa", "Camisa de algodón"],
+        )
+
     def test_order_by_created_at(self):
         ascending = self.client.get("/products/", {"ordering": "created_at"})
         self.assertEqual(ascending.status_code, status.HTTP_200_OK)
@@ -244,3 +259,24 @@ class ProductAPITests(APITestCase):
         data = response.json()
         self.assertEqual(data["count"], 1)
         self.assertEqual(data["results"][0]["title"], "Lámpara de mesa")
+
+    def test_product_exposes_category_id(self):
+        response = self.client.get(f"/products/{self.camisa.pk}/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        self.assertEqual(data["category"], "Ropa")
+        self.assertEqual(data["category_id"], str(self.category_ropa.pk))
+
+    def test_include_inactive_lists_inactive_products_and_categories(self):
+        response = self.client.get("/products/", {"include_inactive": "true"})
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.json()["count"], 4)
+
+        detail = self.client.get(
+            f"/products/{self.producto_inactivo.pk}/",
+            {"include_inactive": "true"},
+        )
+        self.assertEqual(detail.status_code, status.HTTP_200_OK)
+        self.assertFalse(detail.json()["is_active"])
