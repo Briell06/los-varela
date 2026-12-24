@@ -1,7 +1,8 @@
 # Los Varela storefront: Django API + TanStack Start web service.
 # Free web services use an ephemeral filesystem, so SQLite and uploaded media
-# reset on redeploys/restarts. Attach a persistent disk (and a paid plan) before
-# using this for real catalog data.
+# reset on redeploys/restarts. For persistent catalog data, move los-varela-api
+# to a paid plan, attach a disk at /var/data, and set DATA_DIR=/var/data
+# (backend/config/settings.py stores SQLite and media under DATA_DIR).
 services:
   - type: web
     name: los-varela-api
