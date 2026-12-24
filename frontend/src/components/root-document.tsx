@@ -1,6 +1,7 @@
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import { HeadContent, Scripts } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
+import { BackToTopButton } from "#/components/back-to-top-button";
 import { MobileBottomNav } from "#/components/mobile-bottom-nav";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 
@@ -16,6 +17,7 @@ export function RootDocument({ children }: { children: React.ReactNode }) {
 						{children}
 					</main>
 					<MobileBottomNav />
+					<BackToTopButton />
 				</div>
 				<TanStackDevtools
 					config={{

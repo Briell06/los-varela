@@ -1,8 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ProductsPage } from "#/components/pages/products-page";
-import { productSearchSchema, productsInfiniteQueryOptions } from "#/lib/api";
+import { categoriesQueryOptions } from "#/lib/api/categories";
+import { productSearchSchema } from "#/lib/api/params";
+import { productsInfiniteQueryOptions } from "#/lib/api/products";
 
 export const Route = createFileRoute("/productos")({
+	head: () => ({
+		meta: [
+			{ title: "Productos | Los Varela" },
+			{
+				name: "description",
+				content:
+					"Explora el catálogo de Los Varela: busca productos por nombre y filtra por categoría.",
+			},
+		],
+	}),
 	validateSearch: productSearchSchema,
 	loaderDeps: ({ search }) => ({
 		category: search.category,
@@ -12,7 +24,10 @@ export const Route = createFileRoute("/productos")({
 		ordering: search.ordering,
 	}),
 	loader: async ({ context, deps }) => {
-		await context.queryClient.infiniteQuery(productsInfiniteQueryOptions(deps));
+		await Promise.all([
+			context.queryClient.infiniteQuery(productsInfiniteQueryOptions(deps)),
+			context.queryClient.query(categoriesQueryOptions()),
+		]);
 	},
 	component: ProductsPage,
 });

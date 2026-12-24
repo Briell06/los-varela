@@ -75,7 +75,7 @@ Key facts:
 - `bun run generate-routes` is just an alias for `vite build`; routes regenerate during dev/build.
 - Router created in `src/router.tsx` via `getRouter()`; TanStack Query SSR wiring is in `src/integrations/tanstack-query/root-provider.tsx`, query client passed via router context (`MyRouterContext` in `__root.tsx`).
 - Planned/required stack: TanStack Query for server state, TanStack Router for routes/search params, **Zustand** for client/global state (not installed yet — add with bun), Zod for validation (installed), shadcn/ui + Tailwind v4 for UI, Biome for lint/format. See `CONTEXT.md`.
-- Mobile-first: the app is mainly for mobile devices with a bottom mobile navbar. Main pages: landing, products, categories, cart. Cart button/nav item shows only when the cart has items. PC/desktop gets a simple (secondary) UI.
+- Mobile-first: the app is mainly for mobile devices with a bottom mobile navbar. Main pages: landing, products, categories, cart. Cart nav item is always present; badge/count appears when the cart has items. PC/desktop gets a simple (secondary) UI.
 - Path aliases: `#/*` is canonical (shadcn aliases); `@/*` also maps to `src/` in `tsconfig.json`; `package.json` imports defines `#/*`.
 - Biome covers `src/**`, `.vscode/**`, `index.html`, `vite.config.ts`; ignores `src/routeTree.gen.ts` and `src/styles.css` (tabs, double quotes, organized imports).
 - shadcn config is `frontend/components.json` (`new-york`, zinc base currently, aliases `#/components`, `#/lib`); components live in `src/components/ui`. Run shadcn CLI from `frontend/` (e.g. `pnpm dlx shadcn@latest add <component>` per `.cursorrules`/README); a root `shadcn` devDependency and `opencode.json` shadcn MCP are also available.

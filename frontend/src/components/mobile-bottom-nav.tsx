@@ -22,17 +22,11 @@ const navItems: NavItem[] = [
 	{ to: "/", label: "Inicio", icon: House, exact: true },
 	{ to: "/productos", label: "Productos", icon: ShoppingBag },
 	{ to: "/categorias", label: "Categorías", icon: LayoutGrid },
+	{ to: "/carrito", label: "Carrito", icon: ShoppingCart },
 ];
-
-const cartItem: NavItem = {
-	to: "/carrito",
-	label: "Carrito",
-	icon: ShoppingCart,
-};
 
 export function MobileBottomNav() {
 	const totalItems = useCartStore(selectTotalItems);
-	const items = totalItems > 0 ? [...navItems, cartItem] : navItems;
 
 	return (
 		<nav
@@ -40,7 +34,7 @@ export function MobileBottomNav() {
 			className="mobile-nav-pill fixed inset-x-4 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-md items-stretch gap-1 rounded-full border border-border/80 bg-card/95 p-2 backdrop-blur-xl md:hidden"
 		>
 			<ul className="flex w-full min-w-0 items-stretch gap-1">
-				{items.map((item) => {
+				{navItems.map((item) => {
 					const Icon = item.icon;
 					const isCart = item.to === "/carrito";
 
@@ -50,7 +44,7 @@ export function MobileBottomNav() {
 								to={item.to}
 								activeOptions={{ exact: item.exact ?? false }}
 								aria-label={
-									isCart
+									isCart && totalItems > 0
 										? `Carrito, ${totalItems} ${totalItems === 1 ? "artículo" : "artículos"}`
 										: undefined
 								}
@@ -71,7 +65,7 @@ export function MobileBottomNav() {
 									>
 										<span className="relative inline-flex">
 											<Icon className="size-5" aria-hidden="true" />
-											{isCart ? (
+											{isCart && totalItems > 0 ? (
 												<Badge
 													aria-hidden="true"
 													className="absolute -top-2 -right-2.5 h-5 min-w-5 justify-center px-1 text-xs tabular-nums"

@@ -58,8 +58,8 @@ Implemented backend API additions: DRF `PageNumberPagination` (`PAGE_SIZE = 12`)
 - **UI:** shadcn/ui components + Tailwind CSS v4; `lucide-react` icons. Prefer composing existing `src/components/ui` primitives over custom raw elements.
 - **Lint/format:** Biome (tabs, double quotes, organized imports). `src/routeTree.gen.ts` and `src/styles.css` are excluded from Biome checks.
 - **Language:** Spanish (Mexico) UI strings. Currency formatting/checkout details are not defined yet — confirm before hard-coding currency or tax rules.
-- **Mobile-first (primary target):** the storefront is mainly designed for mobile devices. Use a **bottom mobile navbar** for primary navigation, and build four main pages: landing/home, products, categories, and cart. The **cart button/nav item only appears when the cart has at least one item**. Desktop/PC users get a **simple UI** (functional, uncluttered layout) — it is a secondary target, not the primary experience.
-- **Core storefront flows to build:** landing page, products page (with category/search/price filters and pagination), categories page, product detail (by slug), cart page (Zustand), mobile bottom navbar, loading/empty/error states. Cart button is conditional on non-empty cart. Backend API base URL should be configurable (do not hard-code production URLs in components).
+- **Mobile-first (primary target):** the storefront is mainly designed for mobile devices. Use a **bottom mobile navbar** for primary navigation, and build four main pages: landing/home, products, categories, and cart. The **cart nav item is always present**; its badge/count appears when the cart has at least one item. Desktop/PC users get a **simple UI** (functional, uncluttered layout) — it is a secondary target, not the primary experience.
+- **Core storefront flows to build:** landing page, products page (with category/search/price filters and pagination), categories page, product detail (by slug), cart page (Zustand), mobile bottom navbar, loading/empty/error states. Cart nav item is always visible. Backend API base URL should be configurable (do not hard-code production URLs in components).
 
 ## Design Direction
 

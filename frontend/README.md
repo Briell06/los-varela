@@ -30,7 +30,7 @@ bun run check          # Biome check
 - **Client state:** Zustand (planned — install with `bun add zustand`; do not mirror server state)
 - **UI:** Tailwind CSS v4 + shadcn/ui (`new-york`, components in `src/components/ui`), `lucide-react` icons
 - **Lint/formatting:** Biome (tabs, double quotes, organized imports; `src/routeTree.gen.ts` and `src/styles.css` excluded)
-- **Mobile-first:** primary target is mobile devices with a bottom mobile navbar; main pages are landing, products, categories, and cart. The cart button/nav item appears only when the cart has items. PC/desktop gets a simple UI. See [`../CONTEXT.md`](../CONTEXT.md).
+- **Mobile-first:** primary target is mobile devices with a bottom mobile navbar; main pages are landing, products, categories, and cart. The cart nav item is always present; its badge/count appears only when the cart has items. PC/desktop gets a simple UI. See [`../CONTEXT.md`](../CONTEXT.md).
 
 ## Structure
 
