@@ -45,6 +45,8 @@ services:
         - frontend/**
         - render.yaml
     envVars:
+      - key: NODE_VERSION
+        value: 26.15.1
       - key: BUN_VERSION
         value: 1.4.5
       - key: VITE_API_BASE_URL
