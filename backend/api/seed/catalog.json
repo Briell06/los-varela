@@ -1,0 +1,912 @@
+[
+{
+  "model": "api.category",
+  "pk": "4d78d2cc-3971-4c40-b0ce-07b2fb328c8c",
+  "fields": {
+    "title": "Cocina",
+    "image": "category_images/cocina.jpg",
+    "created_at": "2026-12-24T00:02:15.070Z",
+    "updated_at": "2026-12-24T00:02:21.864Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.category",
+  "pk": "58d3422f-a4d8-4923-8eca-e471f92d10cd",
+  "fields": {
+    "title": "Muebles",
+    "image": "category_images/muebles.jpg",
+    "created_at": "2026-12-24T00:02:15.061Z",
+    "updated_at": "2026-12-24T00:02:21.856Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.category",
+  "pk": "5a053986-58b9-4885-a85d-a1e3ba6c05b5",
+  "fields": {
+    "title": "Belleza",
+    "image": "category_images/belleza.jpg",
+    "created_at": "2026-12-24T00:02:15.051Z",
+    "updated_at": "2026-12-24T00:02:21.847Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.category",
+  "pk": "5e40a734-f810-4a4c-bfff-c2cd37865736",
+  "fields": {
+    "title": "Calzado",
+    "image": "category_images/calzado.jpg",
+    "created_at": "2026-12-24T00:02:15.087Z",
+    "updated_at": "2026-12-24T00:02:21.879Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.category",
+  "pk": "6db5841e-50d5-4641-b475-43242a87c23c",
+  "fields": {
+    "title": "Tecnología",
+    "image": "category_images/tecnologia.jpg",
+    "created_at": "2026-12-24T00:02:15.078Z",
+    "updated_at": "2026-12-24T00:02:21.872Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.category",
+  "pk": "76ca0670-f4a7-4f09-8078-0610e6f7f44f",
+  "fields": {
+    "title": "Decoración",
+    "image": "category_images/decoracion.jpg",
+    "created_at": "2026-12-24T00:02:15.065Z",
+    "updated_at": "2026-12-24T00:02:21.860Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.category",
+  "pk": "803f8203-5c23-4306-95b3-4e84a99fa606",
+  "fields": {
+    "title": "Alimentos",
+    "image": "category_images/alimentos.jpg",
+    "created_at": "2026-12-24T00:02:15.074Z",
+    "updated_at": "2026-12-24T02:05:21.942Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.category",
+  "pk": "b05a798a-a8bd-4472-9398-e27a43da4634",
+  "fields": {
+    "title": "Relojes",
+    "image": "category_images/relojes.jpg",
+    "created_at": "2026-12-24T00:02:15.092Z",
+    "updated_at": "2026-12-24T00:02:21.883Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.category",
+  "pk": "d3037476-9ba4-4fe8-a018-1a6440b63d14",
+  "fields": {
+    "title": "Fragancias",
+    "image": "category_images/fragancias.jpg",
+    "created_at": "2026-12-24T00:02:15.056Z",
+    "updated_at": "2026-12-24T00:02:21.852Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.category",
+  "pk": "fd20fa6e-8fbd-4dae-8cdd-4bfabda13128",
+  "fields": {
+    "title": "Camisas",
+    "image": "category_images/camisas.jpg",
+    "created_at": "2026-12-24T00:02:15.083Z",
+    "updated_at": "2026-12-24T00:02:21.876Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "0ff20a0b-b72c-4549-96f1-bb212ea88308",
+  "fields": {
+    "title": "Rolex Datejust",
+    "slug": "rolex-datejust",
+    "description": "Pieza icónica y versátil con ventana de fecha, diseño atemporal y gran confiabilidad.",
+    "fake_price": "11426.19",
+    "price": "10999.99",
+    "image": "product_images/rolex-datejust.webp",
+    "category": "b05a798a-a8bd-4472-9398-e27a43da4634",
+    "created_at": "2026-12-24T00:02:15.095Z",
+    "updated_at": "2026-12-24T00:02:21.886Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "1a1992da-029e-437b-813f-4c6109636430",
+  "fields": {
+    "title": "Columpio decorativo",
+    "slug": "columpio-decorativo",
+    "description": "Pieza decorativa con detalles intrincados que aporta un toque de elegancia y fantasía a cualquier espacio.",
+    "fake_price": "66.96",
+    "price": "59.99",
+    "image": "product_images/columpio-decorativo.webp",
+    "category": "76ca0670-f4a7-4f09-8078-0610e6f7f44f",
+    "created_at": "2026-12-24T00:02:15.066Z",
+    "updated_at": "2026-12-24T00:02:21.861Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "1b83bb14-b2bb-4523-bf42-d88e854a97bc",
+  "fields": {
+    "title": "Tenis deportivos blanco hueso y rojo",
+    "slug": "tenis-deportivos-blanco-hueso-y-rojo",
+    "description": "Combinan estilo y funcionalidad, con una mezcla de colores blanco hueso y rojo que aporta un toque audaz y energético.",
+    "fake_price": "126.27",
+    "price": "119.99",
+    "image": "product_images/tenis-deportivos-blanco-hueso-y-rojo.webp",
+    "category": "5e40a734-f810-4a4c-bfff-c2cd37865736",
+    "created_at": "2026-12-24T00:02:15.090Z",
+    "updated_at": "2026-12-24T00:02:21.882Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "1bca23c5-1630-4521-828f-958a8afe8b20",
+  "fields": {
+    "title": "Aceite de cocina",
+    "slug": "aceite-de-cocina",
+    "description": "Aceite versátil para freír, saltear y cocinar una amplia variedad de platillos.",
+    "fake_price": "5.50",
+    "price": "4.99",
+    "image": "product_images/aceite-de-cocina.webp",
+    "category": "803f8203-5c23-4306-95b3-4e84a99fa606",
+    "created_at": "2026-12-24T00:02:15.077Z",
+    "updated_at": "2026-12-24T00:02:21.871Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "1bd2edd6-9961-49f3-a357-1f8cda61b361",
+  "fields": {
+    "title": "Wok de acero al carbón",
+    "slug": "wok-de-acero-al-carbon",
+    "description": "Sartén versátil para saltear, sofreír y freír. Su construcción resistente distribuye el calor de manera uniforme.",
+    "fake_price": "32.09",
+    "price": "29.99",
+    "image": "product_images/wok-de-acero-al-carbon.webp",
+    "category": "4d78d2cc-3971-4c40-b0ce-07b2fb328c8c",
+    "created_at": "2026-12-24T00:02:15.072Z",
+    "updated_at": "2026-12-24T00:02:21.866Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "203047f7-48ef-4bd9-89a3-e12923d5c5d6",
+  "fields": {
+    "title": "Perfume Dolce Shine Eau de Parfum",
+    "slug": "perfume-dolce-shine-eau-de-parfum",
+    "description": "Fragancia vibrante y frutal con notas de mango, jazmín y maderas claras; un aroma alegre y juvenil.",
+    "fake_price": "70.43",
+    "price": "69.99",
+    "image": "product_images/perfume-dolce-shine-eau-de-parfum.webp",
+    "category": "d3037476-9ba4-4fe8-a018-1a6440b63d14",
+    "created_at": "2026-12-24T00:02:15.059Z",
+    "updated_at": "2026-12-24T00:02:21.855Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "20891916-fefa-4fe1-8401-13d795478d68",
+  "fields": {
+    "title": "Polvo compacto traslúcido",
+    "slug": "polvo-compacto-traslucido",
+    "description": "Polvo fijador finamente molido que ayuda a controlar el brillo y deja un acabado suave y mate.",
+    "fake_price": "16.63",
+    "price": "14.99",
+    "image": "product_images/polvo-compacto-traslucido.webp",
+    "category": "5a053986-58b9-4885-a85d-a1e3ba6c05b5",
+    "created_at": "2026-12-24T00:02:15.054Z",
+    "updated_at": "2026-12-24T00:02:21.850Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "2384739f-91ab-4051-b1a2-d369ce9c7775",
+  "fields": {
+    "title": "Perfume Chanel Coco Noir Eau de Parfum",
+    "slug": "perfume-chanel-coco-noir-eau-de-parfum",
+    "description": "Fragancia elegante y misteriosa con notas de toronja, rosa y sándalo, ideal para ocasiones especiales.",
+    "fake_price": "155.70",
+    "price": "129.99",
+    "image": "product_images/perfume-chanel-coco-noir-eau-de-parfum.webp",
+    "category": "d3037476-9ba4-4fe8-a018-1a6440b63d14",
+    "created_at": "2026-12-24T00:02:15.058Z",
+    "updated_at": "2026-12-24T00:02:21.853Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "273be9c2-3d04-48f8-baa0-4d237c2fedab",
+  "fields": {
+    "title": "Dell XPS 13 9300",
+    "slug": "dell-xps-13-9300",
+    "description": "Laptop compacta y potente con pantalla casi sin bordes InfinityEdge y alto rendimiento para el día a día.",
+    "fake_price": "1702.41",
+    "price": "1499.99",
+    "image": "product_images/dell-xps-13-9300.webp",
+    "category": "6db5841e-50d5-4641-b475-43242a87c23c",
+    "created_at": "2026-12-24T00:02:15.082Z",
+    "updated_at": "2026-12-24T00:02:21.875Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "278dde56-fd0b-44de-977a-fa2c99ab3f1e",
+  "fields": {
+    "title": "Tacos de béisbol Nike",
+    "slug": "tacos-de-beisbol-nike",
+    "description": "Diseñados para brindar máxima tracción y rendimiento en el campo, con estabilidad y soporte durante juegos y entrenamientos.",
+    "fake_price": "97.60",
+    "price": "79.99",
+    "image": "product_images/tacos-de-beisbol-nike.webp",
+    "category": "5e40a734-f810-4a4c-bfff-c2cd37865736",
+    "created_at": "2026-12-24T00:02:15.089Z",
+    "updated_at": "2026-12-24T00:02:21.881Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "2fef96df-aeae-4f2c-bdff-fdbeaf28d698",
+  "fields": {
+    "title": "Cama Annibale Colombo",
+    "slug": "cama-annibale-colombo",
+    "description": "Cama de diseño lujoso y elegante, elaborada con materiales de alta calidad para un dormitorio cómodo y con estilo.",
+    "fake_price": "2078.08",
+    "price": "1899.99",
+    "image": "product_images/cama-annibale-colombo.webp",
+    "category": "58d3422f-a4d8-4923-8eca-e471f92d10cd",
+    "created_at": "2026-12-24T00:02:15.061Z",
+    "updated_at": "2026-12-24T00:02:21.856Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "30249cfa-381b-4480-bed1-040f02486f6f",
+  "fields": {
+    "title": "Paleta de sombras con espejo",
+    "slug": "paleta-de-sombras-con-espejo",
+    "description": "Paleta con una amplia gama de tonos para crear looks versátiles. Incluye un espejo integrado, ideal para retocarte donde quieras.",
+    "fake_price": "24.43",
+    "price": "19.99",
+    "image": "product_images/paleta-de-sombras-con-espejo.webp",
+    "category": "5a053986-58b9-4885-a85d-a1e3ba6c05b5",
+    "created_at": "2026-12-24T00:02:15.053Z",
+    "updated_at": "2026-12-24T00:02:21.849Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "35f16f60-cdfa-47b6-891a-2e7adc4a4a14",
+  "fields": {
+    "title": "Longines Master Collection",
+    "slug": "longines-master-collection",
+    "description": "Reloj elegante y refinado, reconocido por su precisión y maestría relojera; un símbolo de lujo y sofisticación.",
+    "fake_price": "1812.46",
+    "price": "1499.99",
+    "image": "product_images/longines-master-collection.webp",
+    "category": "b05a798a-a8bd-4472-9398-e27a43da4634",
+    "created_at": "2026-12-24T00:02:15.093Z",
+    "updated_at": "2026-12-24T00:02:21.885Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "3815b5f8-a09f-49fd-a727-18118c301371",
+  "fields": {
+    "title": "Playera Gigabyte Aorus para hombre",
+    "slug": "playera-gigabyte-aorus-para-hombre",
+    "description": "Playera casual con logotipo Aorus y diseño moderno, perfecta para gamers.",
+    "fake_price": "25.23",
+    "price": "24.99",
+    "image": "product_images/playera-gigabyte-aorus-para-hombre.webp",
+    "category": "fd20fa6e-8fbd-4dae-8cdd-4bfabda13128",
+    "created_at": "2026-12-24T00:02:15.084Z",
+    "updated_at": "2026-12-24T00:02:21.877Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "4050560a-b447-45f2-aaff-a63fb2c30745",
+  "fields": {
+    "title": "Rolex Cellini Date esfera negra",
+    "slug": "rolex-cellini-date-esfera-negra",
+    "description": "Reloj clásico y prestigioso con esfera negra y complicación de fecha, sinónimo de sofisticación y herencia relojera.",
+    "fake_price": "9877.07",
+    "price": "8999.99",
+    "image": "product_images/rolex-cellini-date-esfera-negra.webp",
+    "category": "b05a798a-a8bd-4472-9398-e27a43da4634",
+    "created_at": "2026-12-24T00:02:15.094Z",
+    "updated_at": "2026-12-24T00:02:21.885Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "451da6a4-d280-4447-a88d-5b4bf0c19668",
+  "fields": {
+    "title": "Lenovo Yoga 920",
+    "slug": "lenovo-yoga-920",
+    "description": "Laptop convertible 2 en 1 con bisagra flexible que permite usarla como laptop o tableta.",
+    "fake_price": "1177.09",
+    "price": "1099.99",
+    "image": "product_images/lenovo-yoga-920.webp",
+    "category": "6db5841e-50d5-4641-b475-43242a87c23c",
+    "created_at": "2026-12-24T00:02:15.081Z",
+    "updated_at": "2026-12-24T00:02:21.874Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "4fc87526-b423-4423-91d6-0fcd579d9ccb",
+  "fields": {
+    "title": "Tenis deportivos off white y rojo",
+    "slug": "tenis-deportivos-off-white-y-rojo",
+    "description": "Variante de los tenis deportivos en blanco hueso y rojo, con un diseño único que ofrece estilo y comodidad para ocasiones casuales.",
+    "fake_price": "110.03",
+    "price": "109.99",
+    "image": "product_images/tenis-deportivos-off-white-y-rojo.webp",
+    "category": "5e40a734-f810-4a4c-bfff-c2cd37865736",
+    "created_at": "2026-12-24T00:02:15.091Z",
+    "updated_at": "2026-12-24T00:02:21.883Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "5171ad6b-a893-4ac8-81b8-4ea84d587610",
+  "fields": {
+    "title": "Corte de carne de res",
+    "slug": "corte-de-carne-de-res",
+    "description": "Corte de res de alta calidad, ideal para asar a la parrilla o cocinar al término de tu preferencia.",
+    "fake_price": "14.37",
+    "price": "12.99",
+    "image": "product_images/corte-de-carne-de-res.webp",
+    "category": "803f8203-5c23-4306-95b3-4e84a99fa606",
+    "created_at": "2026-12-24T00:02:15.076Z",
+    "updated_at": "2026-12-24T00:02:21.869Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "664aeb3b-6d6b-4ba3-8d78-490b32a9742e",
+  "fields": {
+    "title": "Mesa de noche de cerezo africano",
+    "slug": "mesa-de-noche-de-cerezo-africano",
+    "description": "Mesa de noche funcional y elegante con espacio de almacenamiento y un toque de distinción para el dormitorio.",
+    "fake_price": "370.77",
+    "price": "299.99",
+    "image": "product_images/mesa-de-noche-de-cerezo-africano.webp",
+    "category": "58d3422f-a4d8-4923-8eca-e471f92d10cd",
+    "created_at": "2026-12-24T00:02:15.063Z",
+    "updated_at": "2026-12-24T00:02:21.858Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "6d995c19-05f9-4914-b925-d1908453598a",
+  "fields": {
+    "title": "Perfume Calvin Klein CK One",
+    "slug": "perfume-calvin-klein-ck-one",
+    "description": "Fragancia unisex clásica con un aroma fresco y limpio, versátil para el uso diario.",
+    "fake_price": "50.95",
+    "price": "49.99",
+    "image": "product_images/perfume-calvin-klein-ck-one.webp",
+    "category": "d3037476-9ba4-4fe8-a018-1a6440b63d14",
+    "created_at": "2026-12-24T00:02:15.057Z",
+    "updated_at": "2026-12-24T00:02:21.853Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "6feb34ec-6f33-4d1d-a9dc-38f9b880fb1d",
+  "fields": {
+    "title": "Reloj de correa de piel marrón",
+    "slug": "reloj-de-correa-de-piel-marron",
+    "description": "Reloj de diseño clásico con correa de piel genuina y esfera elegante, un accesorio sofisticado para cualquier ocasión.",
+    "fake_price": "95.72",
+    "price": "89.99",
+    "image": "product_images/reloj-de-correa-de-piel-marron.webp",
+    "category": "b05a798a-a8bd-4472-9398-e27a43da4634",
+    "created_at": "2026-12-24T00:02:15.092Z",
+    "updated_at": "2026-12-24T00:02:21.884Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "74ae4189-949a-4892-932c-9fcaf62b3e31",
+  "fields": {
+    "title": "Tenis Nike Air Jordan 1 rojo y negro",
+    "slug": "tenis-nike-air-jordan-1-rojo-y-negro",
+    "description": "Tenis de básquetbol icónicos con diseño llamativo y alto rendimiento, favoritos de coleccionistas y atletas.",
+    "fake_price": "156.44",
+    "price": "149.99",
+    "image": "product_images/tenis-nike-air-jordan-1-rojo-y-negro.webp",
+    "category": "5e40a734-f810-4a4c-bfff-c2cd37865736",
+    "created_at": "2026-12-24T00:02:15.088Z",
+    "updated_at": "2026-12-24T00:02:21.880Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "788228e3-a574-4c83-9c06-30cee222a3dc",
+  "fields": {
+    "title": "Tabla para picar",
+    "slug": "tabla-para-picar",
+    "description": "Tabla resistente e higiénica para cortar y preparar alimentos de forma segura.",
+    "fake_price": "14.12",
+    "price": "12.99",
+    "image": "product_images/tabla-para-picar.webp",
+    "category": "4d78d2cc-3971-4c40-b0ce-07b2fb328c8c",
+    "created_at": "2026-12-24T00:02:15.073Z",
+    "updated_at": "2026-12-24T00:02:21.867Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "7defdc6b-cf7a-46ca-af59-b1da8b84445f",
+  "fields": {
+    "title": "Camisa de manga corta para hombre",
+    "slug": "camisa-de-manga-corta-para-hombre",
+    "description": "Camisa ligera de manga corta y corte cómodo, perfecta para días cálidos con un look relajado y pulido.",
+    "fake_price": "21.46",
+    "price": "19.99",
+    "image": "product_images/camisa-de-manga-corta-para-hombre.webp",
+    "category": "fd20fa6e-8fbd-4dae-8cdd-4bfabda13128",
+    "created_at": "2026-12-24T00:02:15.086Z",
+    "updated_at": "2026-12-24T00:02:21.878Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "7fe73610-fb20-439e-81e0-f78918ed6a06",
+  "fields": {
+    "title": "Maceta decorativa",
+    "slug": "maceta-decorativa",
+    "description": "Maceta de diseño moderno y elegante que complementa tus plantas en interiores y exteriores.",
+    "fake_price": "16.09",
+    "price": "14.99",
+    "image": "product_images/maceta-decorativa.webp",
+    "category": "76ca0670-f4a7-4f09-8078-0610e6f7f44f",
+    "created_at": "2026-12-24T00:02:15.068Z",
+    "updated_at": "2026-12-24T00:02:21.863Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "826aee27-48a4-4c3f-9565-23316dd01131",
+  "fields": {
+    "title": "Camisa de cuadros escoceses para hombre",
+    "slug": "camisa-de-cuadros-escoceses-para-hombre",
+    "description": "Camisa atemporal y versátil con estampado de cuadros escoceses; su corte cómodo la vuelve un básico para cualquier ocasión.",
+    "fake_price": "43.47",
+    "price": "34.99",
+    "image": "product_images/camisa-de-cuadros-escoceses-para-hombre.webp",
+    "category": "fd20fa6e-8fbd-4dae-8cdd-4bfabda13128",
+    "created_at": "2026-12-24T00:02:15.085Z",
+    "updated_at": "2026-12-24T00:02:21.878Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "83e92aaa-60cb-409f-9475-e67c11dbe2af",
+  "fields": {
+    "title": "Tenis Puma Future Rider",
+    "slug": "tenis-puma-future-rider",
+    "description": "Combinan estilo retro y comodidad moderna; perfectos para el uso casual y diario.",
+    "fake_price": "93.94",
+    "price": "89.99",
+    "image": "product_images/tenis-puma-future-rider.webp",
+    "category": "5e40a734-f810-4a4c-bfff-c2cd37865736",
+    "created_at": "2026-12-24T00:02:15.089Z",
+    "updated_at": "2026-12-24T00:02:21.881Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "8552945b-a51d-486e-a8fb-c4639a9d11f9",
+  "fields": {
+    "title": "Perfume Gucci Bloom Eau de Parfum",
+    "slug": "perfume-gucci-bloom-eau-de-parfum",
+    "description": "Fragancia floral y envolvente con notas de tuberosa, jazmín y flor de Rangún; un aroma moderno y romántico.",
+    "fake_price": "93.44",
+    "price": "79.99",
+    "image": "product_images/perfume-gucci-bloom-eau-de-parfum.webp",
+    "category": "d3037476-9ba4-4fe8-a018-1a6440b63d14",
+    "created_at": "2026-12-24T00:02:15.060Z",
+    "updated_at": "2026-12-24T00:02:21.855Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "879a07e7-79c4-4a40-a9a4-ed156a8223a5",
+  "fields": {
+    "title": "Huevos frescos",
+    "slug": "huevos-frescos",
+    "description": "Huevos frescos, un ingrediente versátil para hornear, cocinar o preparar el desayuno.",
+    "fake_price": "3.36",
+    "price": "2.99",
+    "image": "product_images/huevos-frescos.webp",
+    "category": "803f8203-5c23-4306-95b3-4e84a99fa606",
+    "created_at": "2026-12-24T00:02:15.078Z",
+    "updated_at": "2026-12-24T00:02:21.871Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "8944fc03-331e-4f07-8d11-9546e81bc0d7",
+  "fields": {
+    "title": "Rolex Submariner",
+    "slug": "rolex-submariner",
+    "description": "Reloj de buceo legendario, reconocido por su durabilidad y resistencia al agua; un símbolo de aventura y exploración.",
+    "fake_price": "14744.59",
+    "price": "13999.99",
+    "image": "product_images/rolex-submariner.webp",
+    "category": "b05a798a-a8bd-4472-9398-e27a43da4634",
+    "created_at": "2026-12-24T00:02:15.095Z",
+    "updated_at": "2026-12-24T02:05:46.560Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "9377f288-4bd0-4b4b-9844-62c095212f81",
+  "fields": {
+    "title": "Manzana",
+    "slug": "manzana",
+    "description": "Manzanas frescas y crujientes, perfectas para comer solas o incorporar en tus recetas.",
+    "fake_price": "2.28",
+    "price": "1.99",
+    "image": "product_images/manzana.webp",
+    "category": "803f8203-5c23-4306-95b3-4e84a99fa606",
+    "created_at": "2026-12-24T00:02:15.075Z",
+    "updated_at": "2026-12-24T00:02:21.869Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "9f039646-8a4d-4f7b-bc7c-f89278c97b21",
+  "fields": {
+    "title": "Camisa de cuadros clásica para hombre",
+    "slug": "camisa-de-cuadros-clasica-para-hombre",
+    "description": "Camisa clásica y versátil con estampado de cuadros, adecuada para distintas ocasiones con un toque pulcro y elegante.",
+    "fake_price": "31.58",
+    "price": "27.99",
+    "image": "product_images/camisa-de-cuadros-clasica-para-hombre.webp",
+    "category": "fd20fa6e-8fbd-4dae-8cdd-4bfabda13128",
+    "created_at": "2026-12-24T00:02:15.086Z",
+    "updated_at": "2026-12-24T00:02:21.879Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "a058ec4a-9a16-45eb-8ede-eda728381afe",
+  "fields": {
+    "title": "Marco de fotos árbol genealógico",
+    "slug": "marco-de-fotos-arbol-genealogico",
+    "description": "Marco con varios espacios para fotos, ideal para exhibir tus recuerdos familiares de forma original.",
+    "fake_price": "35.23",
+    "price": "29.99",
+    "image": "product_images/marco-de-fotos-arbol-genealogico.webp",
+    "category": "76ca0670-f4a7-4f09-8078-0610e6f7f44f",
+    "created_at": "2026-12-24T00:02:15.067Z",
+    "updated_at": "2026-12-24T00:02:21.861Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "a16935a0-6727-4812-bf37-1028e9f5a388",
+  "fields": {
+    "title": "Licuadora compacta",
+    "slug": "licuadora-compacta",
+    "description": "Licuadora potente y compacta, perfecta para smoothies, batidos y más. Su diseño práctico incluye múltiples funciones.",
+    "fake_price": "43.12",
+    "price": "39.99",
+    "image": "product_images/licuadora-compacta.webp",
+    "category": "4d78d2cc-3971-4c40-b0ce-07b2fb328c8c",
+    "created_at": "2026-12-24T00:02:15.071Z",
+    "updated_at": "2026-12-24T00:02:21.865Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "a1e9fdc8-661f-4d6c-9118-bbe29257635d",
+  "fields": {
+    "title": "Camisa de cuadros azul y negra",
+    "slug": "camisa-de-cuadros-azul-y-negra",
+    "description": "Camisa para hombre cómoda y con estilo, de clásico estampado de cuadros; adecuada para ocasiones casuales y semiformales.",
+    "fake_price": "35.43",
+    "price": "29.99",
+    "image": "product_images/camisa-de-cuadros-azul-y-negra.webp",
+    "category": "fd20fa6e-8fbd-4dae-8cdd-4bfabda13128",
+    "created_at": "2026-12-24T00:02:15.083Z",
+    "updated_at": "2026-12-24T00:02:21.876Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "b6e0568b-c3b2-46db-95f1-043be397cb25",
+  "fields": {
+    "title": "Estufa eléctrica portátil",
+    "slug": "estufa-electrica-portatil",
+    "description": "Estufa eléctrica portátil y eficiente, ideal para cocinas pequeñas o como superficie adicional de cocción.",
+    "fake_price": "58.15",
+    "price": "49.99",
+    "image": "product_images/estufa-electrica-portatil.webp",
+    "category": "4d78d2cc-3971-4c40-b0ce-07b2fb328c8c",
+    "created_at": "2026-12-24T00:02:15.074Z",
+    "updated_at": "2026-12-24T00:02:21.867Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "c0da0d4a-04ca-40e7-9288-b1845a7a86a9",
+  "fields": {
+    "title": "Lámpara de mesa",
+    "slug": "lampara-de-mesa",
+    "description": "Lámpara funcional y decorativa con diseño moderno que combina luz ambiental y de trabajo.",
+    "fake_price": "53.80",
+    "price": "49.99",
+    "image": "product_images/lampara-de-mesa.webp",
+    "category": "76ca0670-f4a7-4f09-8078-0610e6f7f44f",
+    "created_at": "2026-12-24T00:02:15.069Z",
+    "updated_at": "2026-12-24T00:02:21.863Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "c9042032-9c60-4e01-bb34-abf2d539510e",
+  "fields": {
+    "title": "Espátula de bambú",
+    "slug": "espatula-de-bambu",
+    "description": "Utensilio versátil hecho de bambú ecológico, ideal para voltear, revolver y servir tus platillos.",
+    "fake_price": "8.22",
+    "price": "7.99",
+    "image": "product_images/espatula-de-bambu.webp",
+    "category": "4d78d2cc-3971-4c40-b0ce-07b2fb328c8c",
+    "created_at": "2026-12-24T00:02:15.071Z",
+    "updated_at": "2026-12-24T00:02:21.865Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "cd04f24b-8d3b-4cea-80b5-cd28b5dc4dfd",
+  "fields": {
+    "title": "Labial rojo",
+    "slug": "labial-rojo",
+    "description": "Labial rojo de acabado cremoso y alta pigmentación para un color vibrante y de larga duración.",
+    "fake_price": "14.79",
+    "price": "12.99",
+    "image": "product_images/labial-rojo.webp",
+    "category": "5a053986-58b9-4885-a85d-a1e3ba6c05b5",
+    "created_at": "2026-12-24T00:02:15.055Z",
+    "updated_at": "2026-12-24T00:02:21.851Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "d070c144-1136-4e4c-ba23-50e6e217f26d",
+  "fields": {
+    "title": "Carne de pollo",
+    "slug": "carne-de-pollo",
+    "description": "Carne de pollo fresca y tierna, adecuada para una gran variedad de preparaciones culinarias.",
+    "fake_price": "11.58",
+    "price": "9.99",
+    "image": "product_images/carne-de-pollo.webp",
+    "category": "803f8203-5c23-4306-95b3-4e84a99fa606",
+    "created_at": "2026-12-24T00:02:15.076Z",
+    "updated_at": "2026-12-24T00:02:21.870Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "d2486e20-84d5-46be-bdf1-05dfa0ebaef0",
+  "fields": {
+    "title": "Perfume Dior J'adore",
+    "slug": "perfume-dior-jadore",
+    "description": "Fragancia floral y lujosa con una mezcla de ylang-ylang, rosa y jazmín que transmite feminidad y sofisticación.",
+    "fake_price": "105.52",
+    "price": "89.99",
+    "image": "product_images/perfume-dior-jadore.webp",
+    "category": "d3037476-9ba4-4fe8-a018-1a6440b63d14",
+    "created_at": "2026-12-24T00:02:15.059Z",
+    "updated_at": "2026-12-24T00:02:21.854Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "d4706396-5f2c-4b25-b089-b6d0af20d7df",
+  "fields": {
+    "title": "Planta decorativa para interior",
+    "slug": "planta-decorativa-para-interior",
+    "description": "Planta artificial que añade un toque natural y fresco al hogar sin necesidad de mantenimiento.",
+    "fake_price": "43.21",
+    "price": "39.99",
+    "image": "product_images/planta-decorativa-para-interior.webp",
+    "category": "76ca0670-f4a7-4f09-8078-0610e6f7f44f",
+    "created_at": "2026-12-24T00:02:15.068Z",
+    "updated_at": "2026-12-24T00:02:21.862Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "d9b409b5-52e8-4a1c-9cc6-2a38d6959d2c",
+  "fields": {
+    "title": "Esmalte de uñas rojo",
+    "slug": "esmalte-de-unas-rojo",
+    "description": "Esmalte de uñas rojo con acabado brillante y secado rápido para un resultado profesional en casa.",
+    "fake_price": "10.15",
+    "price": "8.99",
+    "image": "product_images/esmalte-de-unas-rojo.webp",
+    "category": "5a053986-58b9-4885-a85d-a1e3ba6c05b5",
+    "created_at": "2026-12-24T00:02:15.056Z",
+    "updated_at": "2026-12-24T00:02:21.851Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "dc418af9-dd02-4a67-b7f8-ffc1adcf7d4d",
+  "fields": {
+    "title": "Huawei MateBook X Pro",
+    "slug": "huawei-matebook-x-pro",
+    "description": "Laptop delgada y elegante con pantalla táctil de alta resolución, perfecta para trabajar en movimiento.",
+    "fake_price": "1544.90",
+    "price": "1399.99",
+    "image": "product_images/huawei-matebook-x-pro.webp",
+    "category": "6db5841e-50d5-4641-b475-43242a87c23c",
+    "created_at": "2026-12-24T00:02:15.081Z",
+    "updated_at": "2026-12-24T00:02:21.874Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "df83b3c2-2912-4ec3-b17d-11a0818b68ca",
+  "fields": {
+    "title": "Lavabo de madera con espejo",
+    "slug": "lavabo-de-madera-con-espejo",
+    "description": "Lavabo con cubierta de madera y espejo a juego; una pieza original y elegante para el baño.",
+    "fake_price": "877.18",
+    "price": "799.99",
+    "image": "product_images/lavabo-de-madera-con-espejo.webp",
+    "category": "58d3422f-a4d8-4923-8eca-e471f92d10cd",
+    "created_at": "2026-12-24T00:02:15.064Z",
+    "updated_at": "2026-12-24T00:02:21.859Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "e8ec961c-71eb-482d-b3e5-3d9a7483fadb",
+  "fields": {
+    "title": "Apple MacBook Pro 14 pulgadas gris espacial",
+    "slug": "apple-macbook-pro-14-pulgadas-gris-espacial",
+    "description": "Laptop potente y elegante con chip Apple M1 Pro, pantalla Retina impresionante y rendimiento excepcional.",
+    "fake_price": "2098.41",
+    "price": "1999.99",
+    "image": "product_images/apple-macbook-pro-14-pulgadas-gris-espacial.webp",
+    "category": "6db5841e-50d5-4641-b475-43242a87c23c",
+    "created_at": "2026-12-24T00:02:15.079Z",
+    "updated_at": "2026-12-24T00:02:21.872Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "ebec3887-8ffa-4f22-ad28-903bc9ad40f0",
+  "fields": {
+    "title": "Asus Zenbook Pro laptop de doble pantalla",
+    "slug": "asus-zenbook-pro-laptop-de-doble-pantalla",
+    "description": "Equipo de alto rendimiento con dos pantallas, ideal para la productividad y profesionales creativos.",
+    "fake_price": "2025.65",
+    "price": "1799.99",
+    "image": "product_images/asus-zenbook-pro-laptop-de-doble-pantalla.webp",
+    "category": "6db5841e-50d5-4641-b475-43242a87c23c",
+    "created_at": "2026-12-24T00:02:15.080Z",
+    "updated_at": "2026-12-24T00:02:21.873Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "f01e36f1-4aa1-4c12-b07f-26782d73ee0f",
+  "fields": {
+    "title": "Sofá Annibale Colombo",
+    "slug": "sofa-annibale-colombo",
+    "description": "Sofá sofisticado y cómodo con tapizado premium y diseño refinado, ideal para la sala.",
+    "fake_price": "2920.55",
+    "price": "2499.99",
+    "image": "product_images/sofa-annibale-colombo.webp",
+    "category": "58d3422f-a4d8-4923-8eca-e471f92d10cd",
+    "created_at": "2026-12-24T00:02:15.062Z",
+    "updated_at": "2026-12-24T00:02:21.857Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "f8b0cb8b-3a75-4499-b942-472e88442827",
+  "fields": {
+    "title": "Máscara de pestañas Essence Lash Princess",
+    "slug": "mascara-de-pestanas-essence-lash-princess",
+    "description": "Máscara de pestañas con efecto de volumen y alargamiento. Su fórmula de larga duración y libre de crueldad animal logra una mirada dramática y definida.",
+    "fake_price": "11.16",
+    "price": "9.99",
+    "image": "product_images/mascara-de-pestanas-essence-lash-princess.webp",
+    "category": "5a053986-58b9-4885-a85d-a1e3ba6c05b5",
+    "created_at": "2026-12-24T00:02:15.052Z",
+    "updated_at": "2026-12-24T00:02:21.849Z",
+    "is_active": true
+  }
+},
+{
+  "model": "api.product",
+  "pk": "f8e3eb27-c33c-421f-bf2b-6dbd57561c8e",
+  "fields": {
+    "title": "Silla ejecutiva Knoll Saarinen",
+    "slug": "silla-ejecutiva-knoll-saarinen",
+    "description": "Silla ergonómica de diseño moderno y atemporal, perfecta para la oficina o la sala de juntas.",
+    "fake_price": "510.25",
+    "price": "499.99",
+    "image": "product_images/silla-ejecutiva-knoll-saarinen.webp",
+    "category": "58d3422f-a4d8-4923-8eca-e471f92d10cd",
+    "created_at": "2026-12-24T00:02:15.064Z",
+    "updated_at": "2026-12-24T00:02:21.859Z",
+    "is_active": true
+  }
+}
+]

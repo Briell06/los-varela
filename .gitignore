@@ -178,6 +178,7 @@ todos.json
 
 # App configuration files hidden by the blanket *.json / *.toml rules above
 !backend/pyproject.toml
+!backend/api/seed/catalog.json
 !frontend/package.json
 !frontend/tsconfig.json
 !frontend/components.json
