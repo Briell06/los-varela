@@ -89,7 +89,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
 				type="button"
 				size="lg"
 				className={cn(
-					"cart-add-button group h-12 w-full rounded-full text-base shadow-lg shadow-primary/20 active:scale-[0.98]",
+					"cart-add-button group relative h-12 w-full rounded-full text-base shadow-lg shadow-primary/20 active:scale-[0.98]",
 					isAdded && "is-added",
 				)}
 				onClick={handleAddToCart}

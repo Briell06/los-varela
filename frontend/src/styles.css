@@ -202,7 +202,6 @@
   }
 
   .cart-add-button {
-    position: relative;
     transition:
       background-color 180ms ease,
       color 180ms ease,
