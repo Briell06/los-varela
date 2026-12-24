@@ -175,3 +175,11 @@ dist-ssr
 .vinxi
 __unconfig*
 todos.json
+
+# App configuration files hidden by the blanket *.json / *.toml rules above
+!backend/pyproject.toml
+!frontend/package.json
+!frontend/tsconfig.json
+!frontend/components.json
+!frontend/biome.json
+!frontend/tsr.config.json

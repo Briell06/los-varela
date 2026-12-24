@@ -1,0 +1,37 @@
+[project]
+name = "backend"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Briell Quintana", email = "brielluh@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "asgiref==3.8.1",
+    "black==25.1.0",
+    "click==8.2.1",
+    "colorama==0.4.6",
+    "dj-database-url==3.0.0",
+    "django==5.2.3",
+    "django-cors-headers==4.7.0",
+    "django-filter==26.2",
+    "djangorestframework==3.16.0",
+    "gunicorn==27.0.1",
+    "mypy-extensions==1.1.0",
+    "packaging==25.0",
+    "pathspec==0.12.1",
+    "pillow==12.1.1",
+    "platformdirs==4.3.8",
+    "sqlparse==0.5.3",
+    "typing-extensions==4.14.0",
+    "tzdata==2025.2",
+    "whitenoise==6.12.0",
+]
+
+[project.scripts]
+backend = "backend:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
