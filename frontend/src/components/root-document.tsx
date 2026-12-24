@@ -12,7 +12,7 @@ export function RootDocument({ children }: { children: React.ReactNode }) {
 			</head>
 			<body>
 				<div className="flex min-h-dvh flex-col">
-					<main className="mx-auto w-full max-w-lg flex-1 px-4 pt-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:max-w-3xl md:px-6 md:pt-8 md:pb-12">
+					<main className="mx-auto w-full max-w-lg flex-1 px-4 pt-5 pb-[calc(7rem+env(safe-area-inset-bottom))] md:max-w-3xl md:px-6 md:pt-8 md:pb-12">
 						{children}
 					</main>
 					<MobileBottomNav />

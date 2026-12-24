@@ -37,9 +37,9 @@ export function MobileBottomNav() {
 	return (
 		<nav
 			aria-label="Navegación principal"
-			className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(16,35,27,0.08)] backdrop-blur-md md:hidden"
+			className="mobile-nav-pill fixed inset-x-4 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-md items-stretch gap-1 rounded-full border border-border/80 bg-card/95 p-2 backdrop-blur-xl md:hidden"
 		>
-			<ul className="mx-auto flex w-full max-w-screen-sm items-stretch gap-1 px-2 py-2">
+			<ul className="flex w-full min-w-0 items-stretch gap-1">
 				{items.map((item) => {
 					const Icon = item.icon;
 					const isCart = item.to === "/carrito";
@@ -63,9 +63,9 @@ export function MobileBottomNav() {
 												variant: isActive ? "secondary" : "ghost",
 												size: "lg",
 											}),
-											"flex h-auto min-h-14 w-full flex-col gap-1 rounded-xl px-2 py-2 text-xs font-semibold",
+											"flex h-auto min-h-14 w-full flex-col gap-1 rounded-full px-2 py-2 text-xs font-semibold",
 											isActive
-												? "text-primary"
+												? "text-primary shadow-sm"
 												: "text-muted-foreground hover:bg-secondary hover:text-primary",
 										)}
 									>
