@@ -201,6 +201,37 @@
     animation: nav-enter 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
+  .cart-add-button {
+    position: relative;
+    transition:
+      background-color 180ms ease,
+      color 180ms ease,
+      border-color 180ms ease;
+  }
+
+  .cart-add-button.is-added {
+    background-color: var(--secondary);
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .cart-add-icon {
+    animation: cart-check-pop 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .cart-add-ring {
+    position: absolute;
+    inset: -3px;
+    pointer-events: none;
+    border: 2px solid color-mix(in oklab, var(--primary) 55%, transparent);
+    border-radius: 9999px;
+    animation: cart-add-ring 650ms ease-out forwards;
+  }
+
+  .cart-badge-pop {
+    animation: cart-badge-pop 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
   .back-to-top {
     animation: back-to-top-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
@@ -300,6 +331,44 @@
   }
 }
 
+@keyframes cart-check-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6) rotate(-12deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.14) rotate(4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes cart-add-ring {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.24);
+  }
+}
+
+@keyframes cart-badge-pop {
+  0% {
+    transform: scale(0.72);
+  }
+  55% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 @keyframes media-in {
   from {
     opacity: 0;
@@ -361,7 +430,14 @@
   .motion-drift,
   .brand-glow,
   .scroll-reveal,
-  .back-to-top {
+  .back-to-top,
+  .cart-add-icon,
+  .cart-add-ring,
+  .cart-badge-pop {
     animation: none !important;
+  }
+
+  .cart-add-ring {
+    display: none;
   }
 }

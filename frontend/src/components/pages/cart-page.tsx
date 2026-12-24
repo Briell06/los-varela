@@ -66,7 +66,7 @@ export function CartPage() {
 							Tu carrito está vacío
 						</EmptyTitle>
 						<EmptyDescription>
-							Cuando agregues productos, aparecerán aquí.
+							Agrega al menos un producto para poder finalizar tu compra.
 						</EmptyDescription>
 					</EmptyHeader>
 					<EmptyContent>

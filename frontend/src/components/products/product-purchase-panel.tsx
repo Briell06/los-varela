@@ -1,9 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { CheckCircle2, Minus, Plus, ShoppingBag } from "lucide-react";
+import { Check, CheckCircle2, Minus, Plus, ShoppingBag } from "lucide-react";
 import { useState } from "react";
 import { Button } from "#/components/ui/button";
 import type { Product } from "#/lib/api/schemas";
 import { useCartStore } from "#/lib/cart-store";
+import { useAddToCartFeedback } from "#/lib/use-add-to-cart-feedback";
+import { cn } from "#/lib/utils";
 
 const MAX_QUANTITY = 99;
 
@@ -14,6 +16,7 @@ interface ProductPurchasePanelProps {
 export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
 	const [quantity, setQuantity] = useState(1);
 	const addItem = useCartStore((state) => state.addItem);
+	const { isAdded, feedbackKey, triggerFeedback } = useAddToCartFeedback();
 	const quantityInCart = useCartStore(
 		(state) =>
 			state.items.find((item) => item.productId === product.id)?.quantity ?? 0,
@@ -30,6 +33,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
 			},
 			quantity,
 		);
+		triggerFeedback();
 	};
 
 	return (
@@ -84,15 +88,37 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
 			<Button
 				type="button"
 				size="lg"
-				className="group h-12 w-full rounded-full text-base shadow-lg shadow-primary/20 active:scale-[0.98]"
+				className={cn(
+					"cart-add-button group h-12 w-full rounded-full text-base shadow-lg shadow-primary/20 active:scale-[0.98]",
+					isAdded && "is-added",
+				)}
 				onClick={handleAddToCart}
 			>
-				<ShoppingBag data-icon="inline-start" aria-hidden="true" />
-				Agregar al carrito
+				{isAdded ? (
+					<Check
+						key={feedbackKey}
+						data-icon="inline-start"
+						aria-hidden="true"
+						className="cart-add-icon"
+					/>
+				) : (
+					<ShoppingBag data-icon="inline-start" aria-hidden="true" />
+				)}
+				{isAdded ? "Agregado al carrito" : "Agregar al carrito"}
+				{isAdded ? (
+					<span
+						key={`ring-${feedbackKey}`}
+						aria-hidden="true"
+						className="cart-add-ring"
+					/>
+				) : null}
 			</Button>
 
 			{quantityInCart > 0 ? (
-				<output className="motion-fade flex items-center justify-between gap-3 rounded-2xl bg-secondary/80 px-4 py-3 text-sm text-secondary-foreground">
+				<output
+					aria-live="polite"
+					className="motion-fade flex items-center justify-between gap-3 rounded-2xl bg-secondary/80 px-4 py-3 text-sm text-secondary-foreground"
+				>
 					<span className="flex items-center gap-2 font-medium">
 						<CheckCircle2
 							className="size-4 shrink-0 text-primary"

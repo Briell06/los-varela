@@ -67,8 +67,9 @@ export function MobileBottomNav() {
 											<Icon className="size-5" aria-hidden="true" />
 											{isCart && totalItems > 0 ? (
 												<Badge
+													key={totalItems}
 													aria-hidden="true"
-													className="absolute -top-2 -right-2.5 h-5 min-w-5 justify-center px-1 text-xs tabular-nums"
+													className="cart-badge-pop absolute -top-2 -right-2.5 h-5 min-w-5 justify-center px-1 text-xs tabular-nums"
 												>
 													{totalItems > 99 ? "99+" : totalItems}
 												</Badge>

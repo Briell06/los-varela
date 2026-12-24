@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, MessageCircle } from "lucide-react";
+import { ArrowLeft, Info, MessageCircle } from "lucide-react";
 import { CartClearButton } from "#/components/cart/cart-clear-button";
 import { Button } from "#/components/ui/button";
 import {
@@ -36,9 +36,13 @@ export function CartSummary({
 	const total = subtotal + shippingCost;
 	const whatsappPhone = getWhatsAppPhoneNumber();
 	const hasWhatsAppNumber = whatsappPhone !== null;
+	const hasItems = items.length > 0 && items.every((item) => item.quantity > 0);
 	const hasUserInfo = hasCompleteUserInfo(userInfo);
+	const hasShippingLocation = Boolean(shippingLocation);
+	const canPurchase =
+		hasItems && hasWhatsAppNumber && hasUserInfo && hasShippingLocation;
 	const whatsappUrl =
-		whatsappPhone && hasUserInfo && shippingLocation
+		canPurchase && whatsappPhone && shippingLocation
 			? buildWhatsAppOrderUrl(
 					{
 						items,
@@ -51,13 +55,17 @@ export function CartSummary({
 					whatsappPhone,
 				)
 			: null;
-	const whatsappHint = !hasWhatsAppNumber
-		? "La compra por WhatsApp no está disponible por el momento."
-		: !shippingLocation
-			? "Selecciona una dirección de entrega para continuar."
-			: !hasUserInfo
-				? "Completa y guarda tus datos de entrega para continuar."
-				: "Se abrirá WhatsApp con el resumen de tu pedido para confirmarlo.";
+	const whatsappHint = !hasItems
+		? "Agrega al menos un producto para poder comprar."
+		: !hasWhatsAppNumber
+			? "La compra por WhatsApp no está disponible por el momento."
+			: !hasShippingLocation && !hasUserInfo
+				? "Completa tus datos de entrega y guarda los cambios para continuar."
+				: !hasShippingLocation
+					? "Selecciona una dirección de entrega para continuar."
+					: !hasUserInfo
+						? "Completa y guarda tu nombre y teléfonos para continuar."
+						: "Se abrirá WhatsApp con el resumen de tu pedido para confirmarlo.";
 
 	return (
 		<section
@@ -146,9 +154,16 @@ export function CartSummary({
 						)}
 						<p
 							id="whatsapp-order-note"
-							className="text-center text-xs leading-relaxed text-muted-foreground"
+							aria-live="polite"
+							className="flex items-start justify-center gap-1.5 text-center text-xs leading-relaxed text-muted-foreground"
 						>
-							{whatsappHint}
+							{whatsappUrl ? null : (
+								<Info
+									className="mt-0.5 size-3.5 shrink-0 text-primary/70"
+									aria-hidden="true"
+								/>
+							)}
+							<span>{whatsappHint}</span>
 						</p>
 					</div>
 				</CardContent>

@@ -3,7 +3,7 @@ import type { CartItem } from "./cart-store";
 import type { DeliveryLocation } from "./delivery-locations";
 import { formatPrice } from "./format";
 import { formatPhoneAsYouType, parsePhoneToE164 } from "./phone";
-import type { UserInfo } from "./user-store";
+import { hasCompleteUserInfo, type UserInfo } from "./user-store";
 
 export interface WhatsAppOrderInput {
 	items: CartItem[];
@@ -99,8 +99,17 @@ export function buildWhatsAppOrderUrl(
 	phoneNumber = getWhatsAppPhoneNumber(),
 ) {
 	const normalizedPhone = normalizeWhatsAppPhoneNumber(phoneNumber);
+	const hasValidItems =
+		input.items.length > 0 &&
+		input.items.every((item) => item.quantity > 0 && item.price >= 0);
 
-	if (!normalizedPhone || input.items.length === 0) {
+	if (
+		!normalizedPhone ||
+		!hasValidItems ||
+		!input.shippingLocation ||
+		!hasCompleteUserInfo(input.userInfo) ||
+		input.userInfo.addressId !== input.shippingLocation.id
+	) {
 		return null;
 	}
 

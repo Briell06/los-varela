@@ -1,10 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { Plus } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import type { Product } from "#/lib/api/schemas";
 import { useCartStore } from "#/lib/cart-store";
 import { formatPrice } from "#/lib/format";
+import { useAddToCartFeedback } from "#/lib/use-add-to-cart-feedback";
 import { cn } from "#/lib/utils";
 
 interface ProductCardProps {
@@ -21,6 +22,7 @@ export function ProductCard({
 	eager = true,
 }: ProductCardProps) {
 	const addItem = useCartStore((state) => state.addItem);
+	const { isAdded, feedbackKey, triggerFeedback } = useAddToCartFeedback();
 	const fakePrice = product.fake_price;
 	const discount =
 		fakePrice !== null && fakePrice > product.price && fakePrice > 0
@@ -59,20 +61,49 @@ export function ProductCard({
 					<Button
 						type="button"
 						size="icon"
-						className="absolute right-2 bottom-2 size-11 rounded-full border-2 border-card shadow-lg shadow-primary/25 transition-transform active:scale-95"
+						className={cn(
+							"cart-add-button absolute right-2 bottom-2 size-11 rounded-full border-2 border-card shadow-lg shadow-primary/25 transition-transform active:scale-95",
+							isAdded && "is-added",
+						)}
 						aria-label={`Agregar ${product.title} al carrito`}
-						onClick={() =>
+						onClick={() => {
 							addItem({
 								productId: product.id,
 								slug: product.slug,
 								title: product.title,
 								price: product.price,
 								image: product.image,
-							})
-						}
+							});
+							triggerFeedback();
+						}}
 					>
-						<Plus data-icon="inline-start" aria-hidden="true" />
+						{isAdded ? (
+							<Check
+								key={feedbackKey}
+								data-icon="inline-start"
+								aria-hidden="true"
+								className="cart-add-icon"
+							/>
+						) : (
+							<Plus data-icon="inline-start" aria-hidden="true" />
+						)}
+						{isAdded ? (
+							<span
+								key={`ring-${feedbackKey}`}
+								aria-hidden="true"
+								className="cart-add-ring"
+							/>
+						) : null}
 					</Button>
+					{isAdded ? (
+						<output
+							key={`status-${feedbackKey}`}
+							aria-live="polite"
+							className="sr-only"
+						>
+							Producto agregado al carrito.
+						</output>
+					) : null}
 				</div>
 				<div className="flex flex-1 flex-col gap-1.5 p-3">
 					<p className="truncate text-xs font-medium text-muted-foreground">
