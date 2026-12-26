@@ -75,7 +75,11 @@ export function RelatedProductsCarousel({
 		if (!element) return;
 
 		const firstCard = element.querySelector("li");
-		const gap = 12;
+		const list = firstCard?.parentElement;
+		const computedGap = list
+			? Number.parseFloat(getComputedStyle(list).columnGap)
+			: Number.NaN;
+		const gap = Number.isFinite(computedGap) ? computedGap : 12;
 		const amount = firstCard
 			? firstCard.getBoundingClientRect().width + gap
 			: element.clientWidth * 0.8;
@@ -98,19 +102,22 @@ export function RelatedProductsCarousel({
 				className="flex flex-col gap-3"
 			>
 				<div className="flex flex-col gap-1">
-					<h2 className="font-display text-2xl font-semibold tracking-tight">
+					<h2 className="font-display text-2xl font-semibold tracking-tight lg:text-3xl">
 						También te puede gustar
 					</h2>
-					<p className="text-sm text-muted-foreground">
+					<p className="text-sm text-muted-foreground lg:text-base">
 						Más opciones de {product.category}.
 					</p>
 				</div>
 				<output
-					className="motion-fade flex gap-3 overflow-hidden"
+					className="motion-fade flex gap-3 overflow-hidden lg:gap-4"
 					aria-label="Cargando productos relacionados"
 				>
 					{["related-1", "related-2", "related-3"].map((item) => (
-						<div key={item} className="w-40 shrink-0 sm:w-44">
+						<div
+							key={item}
+							className="w-40 shrink-0 sm:w-44 lg:w-[17rem] xl:w-[17.5rem]"
+						>
 							<Skeleton className="aspect-square w-full rounded-2xl" />
 							<div className="flex flex-col gap-2 pt-2">
 								<Skeleton className="h-3 w-1/3" />
@@ -129,18 +136,18 @@ export function RelatedProductsCarousel({
 	return (
 		<section
 			aria-labelledby="productos-relacionados"
-			className="motion-soft flex flex-col gap-3 pt-1"
+			className="motion-soft flex flex-col gap-3 pt-1 lg:gap-4 lg:pt-2"
 			style={{ animationDelay: "260ms" }}
 		>
 			<div className="flex items-end justify-between gap-3">
 				<div className="flex min-w-0 flex-col gap-1">
 					<h2
 						id="productos-relacionados"
-						className="font-display text-2xl font-semibold tracking-tight"
+						className="font-display text-2xl font-semibold tracking-tight lg:text-3xl"
 					>
 						También te puede gustar
 					</h2>
-					<p className="text-sm text-muted-foreground">
+					<p className="text-sm text-muted-foreground lg:text-base">
 						Más opciones de {product.category}.
 					</p>
 				</div>
@@ -172,16 +179,16 @@ export function RelatedProductsCarousel({
 
 			<div
 				ref={scrollRef}
-				className="no-scrollbar -mx-4 overflow-x-auto px-4 pb-1"
+				className="no-scrollbar -mx-4 overflow-x-auto px-4 pb-1 lg:-mx-1 lg:px-1"
 			>
-				<ul className="flex w-max snap-x snap-mandatory gap-3">
+				<ul className="flex w-max snap-x snap-mandatory gap-3 lg:gap-4">
 					{relatedProducts.map((relatedProduct, index) => (
 						<ProductCard
 							key={relatedProduct.id}
 							product={relatedProduct}
 							index={index}
 							eager={false}
-							className="w-40 shrink-0 snap-start sm:w-44"
+							className="w-40 shrink-0 snap-start sm:w-44 lg:w-[17rem] xl:w-[17.5rem]"
 						/>
 					))}
 				</ul>

@@ -39,7 +39,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
 	return (
 		<section
 			aria-label="Compra"
-			className="motion-soft flex flex-col gap-4 rounded-3xl border border-border/80 bg-card/90 p-4 shadow-sm"
+			className="motion-soft flex flex-col gap-4 rounded-3xl border border-border/80 bg-card p-4 shadow-sm lg:gap-5 lg:p-5"
 			style={{ animationDelay: "160ms" }}
 		>
 			<fieldset className="flex items-center justify-between gap-3 border-0 p-0">
