@@ -7,12 +7,14 @@ const skeletonItems = [
 	"skeleton-4",
 	"skeleton-5",
 	"skeleton-6",
+	"skeleton-7",
+	"skeleton-8",
 ] as const;
 
 export function ProductGridSkeleton() {
 	return (
 		<output
-			className="motion-fade grid grid-cols-2 gap-3 md:grid-cols-3"
+			className="motion-fade grid grid-cols-2 gap-3 md:grid-cols-3 lg:gap-4 xl:grid-cols-4"
 			aria-label="Cargando productos"
 		>
 			{skeletonItems.map((item) => (

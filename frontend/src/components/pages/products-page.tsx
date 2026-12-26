@@ -117,140 +117,152 @@ export function ProductsPage() {
 	};
 
 	return (
-		<div className="page-enter flex flex-col gap-5">
-			<header className="motion-soft flex items-end justify-between gap-3">
+		<div className="page-enter flex flex-col gap-5 lg:gap-7">
+			<header className="motion-soft flex items-end justify-between gap-3 lg:items-center lg:gap-4">
 				<div className="flex flex-col gap-1">
-					<h1 className="font-display text-3xl font-semibold tracking-tight">
+					<h1 className="font-display text-3xl font-semibold tracking-tight lg:text-5xl lg:leading-[1.05]">
 						Productos
 					</h1>
-					<p className="text-sm text-muted-foreground">
+					<p className="text-sm text-muted-foreground lg:text-base">
 						Encuentra lo que necesitas para tu día a día.
 					</p>
 				</div>
 				{totalCount > 0 ? (
 					<Badge
 						variant="secondary"
-						className="mb-0.5 shrink-0 rounded-full px-2.5 py-1 text-xs"
+						className="mb-0.5 shrink-0 rounded-full px-2.5 py-1 text-xs lg:mb-0 lg:h-8 lg:px-3.5 lg:text-sm"
 					>
 						{totalCount} {totalCount === 1 ? "producto" : "productos"}
 					</Badge>
 				) : null}
 			</header>
 
-			<section
-				aria-label="Buscar y filtrar productos"
-				className="motion-soft flex flex-col gap-3 rounded-3xl border border-border/80 bg-card/85 p-3 shadow-sm backdrop-blur-sm"
-				style={{ animationDelay: "70ms" }}
-			>
-				<ProductSearchForm
-					key={search.search ?? ""}
-					initialQuery={search.search ?? ""}
-					onSearch={handleSearch}
-				/>
-				<CategorySelector
-					categories={categories}
-					selectedCategory={search.category}
-				/>
-				<ProductFilters
-					key={`${search.min_price ?? ""}-${search.max_price ?? ""}-${search.ordering ?? ""}`}
-					minPrice={search.min_price}
-					maxPrice={search.max_price}
-					ordering={search.ordering}
-					onApply={handleApplyFilters}
-					onClear={handleClearAdvancedFilters}
-				/>
-			</section>
+			<div className="flex flex-col gap-5 lg:grid lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-start lg:gap-8 xl:grid-cols-[19rem_minmax(0,1fr)]">
+				<aside
+					aria-label="Buscar y filtrar productos"
+					className="motion-soft no-scrollbar flex flex-col gap-3 rounded-3xl border border-border/80 bg-card p-3 shadow-sm lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:gap-4 lg:overflow-y-auto lg:p-4 lg:shadow-md lg:shadow-primary/5"
+					style={{ animationDelay: "70ms" }}
+				>
+					<h2 className="hidden font-display text-xl font-semibold tracking-tight lg:block">
+						Filtros
+					</h2>
+					<ProductSearchForm
+						key={search.search ?? ""}
+						initialQuery={search.search ?? ""}
+						onSearch={handleSearch}
+					/>
+					<CategorySelector
+						categories={categories}
+						selectedCategory={search.category}
+					/>
+					<ProductFilters
+						key={`${search.min_price ?? ""}-${search.max_price ?? ""}-${search.ordering ?? ""}`}
+						minPrice={search.min_price}
+						maxPrice={search.max_price}
+						ordering={search.ordering}
+						onApply={handleApplyFilters}
+						onClear={handleClearAdvancedFilters}
+					/>
+				</aside>
 
-			<section aria-label="Listado de productos">
-				<h2 className="sr-only">Catálogo de productos</h2>
-				{isPending ? (
-					<ProductGridSkeleton />
-				) : isError && products.length === 0 ? (
-					<Empty className="motion-soft rounded-2xl border border-dashed border-border bg-card">
-						<EmptyHeader>
-							<EmptyMedia variant="icon">
-								<PackageSearch aria-hidden="true" />
-							</EmptyMedia>
-							<EmptyTitle className="font-display">
-								No pudimos cargar el catálogo
-							</EmptyTitle>
-							<EmptyDescription>
-								Revisa tu conexión e inténtalo de nuevo.
-							</EmptyDescription>
-						</EmptyHeader>
-						<EmptyContent>
-							<Button
-								variant="outline"
-								className="h-11"
-								onClick={() => void refetch()}
-							>
-								Reintentar
-							</Button>
-						</EmptyContent>
-					</Empty>
-				) : products.length === 0 ? (
-					<Empty className="motion-soft rounded-2xl border border-dashed border-border bg-card">
-						<EmptyHeader>
-							<EmptyMedia variant="icon">
-								<PackageSearch aria-hidden="true" />
-							</EmptyMedia>
-							<EmptyTitle className="font-display">Sin resultados</EmptyTitle>
-							<EmptyDescription>
-								No encontramos productos con esos filtros. Prueba con otra
-								búsqueda, categoría o rango de precio.
-							</EmptyDescription>
-						</EmptyHeader>
-						{hasActiveFilters ? (
+				<section
+					aria-label="Listado de productos"
+					className="flex min-w-0 flex-col gap-4"
+				>
+					<h2 className="sr-only">Catálogo de productos</h2>
+					{isPending ? (
+						<ProductGridSkeleton />
+					) : isError && products.length === 0 ? (
+						<Empty className="motion-soft rounded-2xl border border-dashed border-border bg-card">
+							<EmptyHeader>
+								<EmptyMedia variant="icon">
+									<PackageSearch aria-hidden="true" />
+								</EmptyMedia>
+								<EmptyTitle className="font-display">
+									No pudimos cargar el catálogo
+								</EmptyTitle>
+								<EmptyDescription>
+									Revisa tu conexión e inténtalo de nuevo.
+								</EmptyDescription>
+							</EmptyHeader>
 							<EmptyContent>
 								<Button
 									variant="outline"
 									className="h-11"
-									onClick={clearFilters}
-								>
-									Limpiar filtros
-								</Button>
-							</EmptyContent>
-						) : null}
-					</Empty>
-				) : (
-					<>
-						<ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
-							{products.map((product, index) => (
-								<ProductCard key={product.id} product={product} index={index} />
-							))}
-						</ul>
-
-						<div
-							ref={loadMoreRef}
-							className="flex min-h-14 items-center justify-center pt-3 pb-1"
-							aria-live="polite"
-						>
-							{isFetchingNextPage ? (
-								<span className="flex items-center gap-2 text-sm text-muted-foreground">
-									<Spinner aria-label="Cargando más productos" />
-									Cargando más productos...
-								</span>
-							) : isFetchNextPageError ? (
-								<Button
-									variant="outline"
-									className="h-11 rounded-full"
-									onClick={() => void fetchNextPage()}
+									onClick={() => void refetch()}
 								>
 									Reintentar
 								</Button>
-							) : hasNextPage ? (
-								<span className="sr-only">
-									Desplázate para cargar más productos
-								</span>
-							) : (
-								<span className="text-xs text-muted-foreground">
-									Eso es todo por ahora.
-								</span>
-							)}
-						</div>
-					</>
-				)}
-			</section>
+							</EmptyContent>
+						</Empty>
+					) : products.length === 0 ? (
+						<Empty className="motion-soft rounded-2xl border border-dashed border-border bg-card">
+							<EmptyHeader>
+								<EmptyMedia variant="icon">
+									<PackageSearch aria-hidden="true" />
+								</EmptyMedia>
+								<EmptyTitle className="font-display">Sin resultados</EmptyTitle>
+								<EmptyDescription>
+									No encontramos productos con esos filtros. Prueba con otra
+									búsqueda, categoría o rango de precio.
+								</EmptyDescription>
+							</EmptyHeader>
+							{hasActiveFilters ? (
+								<EmptyContent>
+									<Button
+										variant="outline"
+										className="h-11"
+										onClick={clearFilters}
+									>
+										Limpiar filtros
+									</Button>
+								</EmptyContent>
+							) : null}
+						</Empty>
+					) : (
+						<>
+							<ul className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:gap-4 xl:grid-cols-4">
+								{products.map((product, index) => (
+									<ProductCard
+										key={product.id}
+										product={product}
+										index={index}
+									/>
+								))}
+							</ul>
+
+							<div
+								ref={loadMoreRef}
+								className="flex min-h-14 items-center justify-center pt-3 pb-1"
+								aria-live="polite"
+							>
+								{isFetchingNextPage ? (
+									<span className="flex items-center gap-2 text-sm text-muted-foreground">
+										<Spinner aria-label="Cargando más productos" />
+										Cargando más productos...
+									</span>
+								) : isFetchNextPageError ? (
+									<Button
+										variant="outline"
+										className="h-11 rounded-full"
+										onClick={() => void fetchNextPage()}
+									>
+										Reintentar
+									</Button>
+								) : hasNextPage ? (
+									<span className="sr-only">
+										Desplázate para cargar más productos
+									</span>
+								) : (
+									<span className="text-xs text-muted-foreground">
+										Eso es todo por ahora.
+									</span>
+								)}
+							</div>
+						</>
+					)}
+				</section>
+			</div>
 		</div>
 	);
 }

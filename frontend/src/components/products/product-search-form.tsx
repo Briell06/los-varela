@@ -30,7 +30,7 @@ export function ProductSearchForm({
 					event.stopPropagation();
 					void form.handleSubmit();
 				}}
-				className="flex items-center gap-2"
+				className="flex items-center gap-2 lg:flex-col lg:items-stretch"
 			>
 				<form.Field name="query">
 					{(field) => (
@@ -76,7 +76,7 @@ export function ProductSearchForm({
 				<Button
 					type="submit"
 					size="lg"
-					className="h-12 shrink-0 rounded-full px-5 text-sm font-semibold shadow-md shadow-primary/20 active:scale-[0.97]"
+					className="h-12 shrink-0 rounded-full px-5 text-sm font-semibold shadow-md shadow-primary/20 active:scale-[0.97] lg:w-full"
 				>
 					Buscar
 				</Button>

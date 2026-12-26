@@ -16,9 +16,9 @@ function chipClassName(isActive: boolean) {
 			variant: isActive ? "default" : "outline",
 			size: "sm",
 		}),
-		"h-11 shrink-0 rounded-full px-4 text-sm font-semibold",
+		"h-11 shrink-0 rounded-full px-4 text-sm font-semibold lg:h-10 lg:w-full lg:justify-center lg:rounded-xl lg:px-2.5",
 		isActive
-			? "shadow-md shadow-primary/20"
+			? "shadow-md shadow-primary/20 lg:shadow-none"
 			: "border-border/80 bg-card text-secondary-foreground hover:bg-secondary hover:text-primary",
 	);
 }
@@ -70,17 +70,18 @@ export function CategorySelector({
 	}, [updateScrollState]);
 
 	return (
-		<div className="relative -mx-3">
+		<div className="relative -mx-3 lg:mx-0">
 			<nav
 				ref={scrollRef}
 				aria-label="Filtrar por categoría"
-				className="no-scrollbar overflow-x-auto px-3 pb-1"
+				className="no-scrollbar overflow-x-auto px-3 pb-1 lg:overflow-visible lg:px-0 lg:pb-0"
 			>
-				<ul className="flex w-max items-center gap-2">
-					<li>
+				<ul className="flex w-max items-center gap-2 lg:grid lg:w-full lg:grid-cols-2 lg:gap-1.5">
+					<li className="lg:col-span-2">
 						<Link
 							to="/productos"
 							search={(prev) => ({ ...prev, category: undefined })}
+							activeOptions={{ exact: true }}
 							aria-current={!selectedCategory ? "page" : undefined}
 							className={chipClassName(!selectedCategory)}
 						>
@@ -95,6 +96,7 @@ export function CategorySelector({
 								<Link
 									to="/productos"
 									search={(prev) => ({ ...prev, category: category.id })}
+									activeOptions={{ exact: true }}
 									aria-current={isActive ? "page" : undefined}
 									className={chipClassName(isActive)}
 								>
@@ -109,7 +111,7 @@ export function CategorySelector({
 			<div
 				aria-hidden="true"
 				className={cn(
-					"pointer-events-none absolute inset-y-0 left-0 flex w-10 items-center bg-gradient-to-r from-card via-card/85 to-transparent pl-1 text-primary/60 transition-opacity duration-200",
+					"pointer-events-none absolute inset-y-0 left-0 flex w-10 items-center bg-gradient-to-r from-card via-card/85 to-transparent pl-1 text-primary/60 transition-opacity duration-200 lg:hidden",
 					scrollState.canScrollLeft ? "opacity-100" : "opacity-0",
 				)}
 			>
@@ -118,7 +120,7 @@ export function CategorySelector({
 			<div
 				aria-hidden="true"
 				className={cn(
-					"pointer-events-none absolute inset-y-0 right-0 flex w-10 items-center justify-end bg-gradient-to-l from-card via-card/85 to-transparent pr-1 text-primary/60 transition-opacity duration-200",
+					"pointer-events-none absolute inset-y-0 right-0 flex w-10 items-center justify-end bg-gradient-to-l from-card via-card/85 to-transparent pr-1 text-primary/60 transition-opacity duration-200 lg:hidden",
 					scrollState.canScrollRight ? "opacity-100" : "opacity-0",
 				)}
 			>
