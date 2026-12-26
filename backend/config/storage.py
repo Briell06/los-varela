@@ -2,6 +2,7 @@
 
 import mimetypes
 import posixpath
+from io import BytesIO
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode, urljoin
 from urllib.request import Request, urlopen
@@ -9,9 +10,25 @@ from urllib.request import Request, urlopen
 from django.conf import settings
 from django.core.files.base import ContentFile
 from django.core.files.storage import Storage
+from PIL import Image
 from storages.backends.s3 import S3Storage
 
 SUPABASE_TIMEOUT_SECONDS = 30
+IMAGE_CONTENT_TYPES = {
+    "AVIF": "image/avif",
+    "GIF": "image/gif",
+    "JPEG": "image/jpeg",
+    "PNG": "image/png",
+    "WEBP": "image/webp",
+}
+
+
+def detect_image_content_type(data: bytes) -> str | None:
+    try:
+        with Image.open(BytesIO(data)) as image:
+            return IMAGE_CONTENT_TYPES.get(image.format or "")
+    except Exception:
+        return None
 
 
 class SupabaseS3Storage(S3Storage):
@@ -43,18 +60,25 @@ class SupabaseStorage(Storage):
         supabase_url,
         bucket_name,
         service_role_key,
+        public_base_url=None,
         timeout=SUPABASE_TIMEOUT_SECONDS,
     ):
         self.supabase_url = str(supabase_url).rstrip("/")
         self.bucket_name = bucket_name
         self.service_role_key = service_role_key
+        self.public_base_url = (
+            str(
+                public_base_url if public_base_url is not None else settings.MEDIA_URL
+            ).rstrip("/")
+            + "/"
+        )
         self.timeout = timeout
 
     def _clean_name(self, name):
         cleaned = posixpath.normpath(str(name).replace("\\", "/")).lstrip("/")
         if (
             not cleaned
-            or cleaned == "."
+            or cleaned in {".", ".."}
             or cleaned.startswith("../")
             or "/../" in f"/{cleaned}/"
         ):
@@ -65,11 +89,6 @@ class SupabaseStorage(Storage):
         path = quote(self._clean_name(name), safe="/")
         bucket = quote(self.bucket_name, safe="")
         return f"{self.supabase_url}/storage/v1/object/{bucket}/{path}"
-
-    def _public_url(self, name):
-        path = quote(self._clean_name(name), safe="/")
-        bucket = quote(self.bucket_name, safe="")
-        return f"{self.supabase_url}/storage/v1/object/public/{bucket}/{path}"
 
     def _headers(self, extra=None):
         headers = {
@@ -114,7 +133,10 @@ class SupabaseStorage(Storage):
     def url(self, name):
         if not name:
             return ""
-        return self._public_url(name)
+        return urljoin(
+            self.public_base_url,
+            quote(self._clean_name(name), safe="/"),
+        )
 
     def save(self, name, content, max_length=None):
         name = self._clean_name(name)
@@ -126,7 +148,8 @@ class SupabaseStorage(Storage):
             data = bytes(content)
 
         content_type = (
-            getattr(content, "content_type", None)
+            detect_image_content_type(data)
+            or getattr(content, "content_type", None)
             or mimetypes.guess_type(name)[0]
             or "application/octet-stream"
         )

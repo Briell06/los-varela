@@ -238,7 +238,15 @@ if USE_SUPABASE_STORAGE:
     _s3_access_key = os.environ.get("SUPABASE_S3_ACCESS_KEY_ID", "").strip()
     _s3_secret_key = os.environ.get("SUPABASE_S3_SECRET_ACCESS_KEY", "").strip()
 
-    MEDIA_URL = f"{SUPABASE_URL}/storage/v1/object/public/{SUPABASE_STORAGE_BUCKET}/"
+    _supabase_public_url = (
+        f"{SUPABASE_URL}/storage/v1/object/public/{SUPABASE_STORAGE_BUCKET}/"
+    )
+    _media_public_base_url = os.environ.get("MEDIA_PUBLIC_BASE_URL", "").strip()
+    MEDIA_URL = (
+        f"{_media_public_base_url.rstrip('/')}/"
+        if _media_public_base_url
+        else _supabase_public_url
+    )
     if _s3_access_key and _s3_secret_key:
         STORAGES["default"] = {
             "BACKEND": "config.storage.SupabaseS3Storage",
@@ -262,6 +270,7 @@ if USE_SUPABASE_STORAGE:
                 "supabase_url": SUPABASE_URL,
                 "bucket_name": SUPABASE_STORAGE_BUCKET,
                 "service_role_key": SUPABASE_SERVICE_ROLE_KEY,
+                "public_base_url": MEDIA_URL,
             },
         }
     else:

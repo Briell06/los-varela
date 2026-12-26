@@ -3,8 +3,11 @@ from unittest.mock import patch
 from urllib.error import HTTPError, URLError
 
 from django.core.files.base import ContentFile
-from django.test import SimpleTestCase, override_settings
+from django.http import Http404
+from django.test import RequestFactory, SimpleTestCase, override_settings
+from PIL import Image
 
+from api.media import media_proxy
 from api.utils import include_inactive_requested, parse_bool
 from config.storage import (
     SupabaseS3Storage,
@@ -77,18 +80,20 @@ class SupabaseRestStorageTests(SimpleTestCase):
             supabase_url="https://example.supabase.co",
             bucket_name="media",
             service_role_key="service-role-secret",
+            public_base_url="https://los-varela-api.vercel.app/media/",
         )
 
-    def test_url_encodes_object_path(self):
+    def test_url_uses_public_proxy_base(self):
         self.assertEqual(
             self._storage().url("product_images/camisa azul.webp"),
-            "https://example.supabase.co/storage/v1/object/public/media/"
-            "product_images/camisa%20azul.webp",
+            "https://los-varela-api.vercel.app/media/product_images/camisa%20azul.webp",
         )
 
     def test_clean_name_rejects_parent_directory(self):
         with self.assertRaises(SupabaseStorageError):
             self._storage().url("../secret.txt")
+        with self.assertRaises(SupabaseStorageError):
+            self._storage().url("..")
 
     @patch("config.storage.urlopen")
     def test_save_uploads_with_service_role_headers(self, mock_urlopen):
@@ -161,8 +166,57 @@ class SupabaseRestStorageTests(SimpleTestCase):
         self.assertEqual(opened.read(), b"file-body")
 
     @patch("config.storage.urlopen")
+    def test_save_detects_actual_image_content_type(self, mock_urlopen):
+        mock_urlopen.return_value = FakeResponse()
+        buffer = BytesIO()
+        Image.new("RGB", (2, 2), "white").save(buffer, format="JPEG")
+
+        self._storage().save(
+            "product_images/mislabeled.png",
+            ContentFile(buffer.getvalue(), name="mislabeled.png"),
+        )
+
+        request = mock_urlopen.call_args.args[0]
+        self.assertEqual(request.get_header("Content-type"), "image/jpeg")
+
+    @patch("config.storage.urlopen")
     def test_connection_error_is_wrapped(self, mock_urlopen):
         mock_urlopen.side_effect = URLError("offline")
 
         with self.assertRaises(SupabaseStorageError):
             self._storage().exists("category_images/ropa.jpg")
+
+
+class MediaProxyTests(SimpleTestCase):
+    def _jpeg(self):
+        buffer = BytesIO()
+        Image.new("RGB", (2, 2), "white").save(buffer, format="JPEG")
+        return buffer.getvalue()
+
+    @patch("api.media.default_storage.open")
+    def test_proxy_returns_image_with_detected_type(self, mock_open):
+        mock_open.return_value = BytesIO(self._jpeg())
+        request = RequestFactory().get("/media/product_images/mislabeled.png")
+
+        response = media_proxy(request, "product_images/mislabeled.png")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "image/jpeg")
+        self.assertEqual(
+            response["Cache-Control"], "public, max-age=86400, s-maxage=86400"
+        )
+
+    @patch("api.media.default_storage.open")
+    def test_proxy_returns_404_for_missing_file(self, mock_open):
+        mock_open.side_effect = FileNotFoundError("missing")
+        request = RequestFactory().get("/media/product_images/missing.jpg")
+
+        with self.assertRaises(Http404):
+            media_proxy(request, "product_images/missing.jpg")
+
+    def test_proxy_rejects_disallowed_paths(self):
+        request = RequestFactory().get("/media/other/secret.jpg")
+
+        for path in ("other/secret.jpg", "product_images/../secret.jpg", ""):
+            with self.assertRaises(Http404):
+                media_proxy(request, path)

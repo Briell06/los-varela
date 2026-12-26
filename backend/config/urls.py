@@ -10,6 +10,8 @@ from drf_spectacular.views import (
     SpectacularSwaggerView,
 )
 
+from api.media import media_proxy
+
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
@@ -26,5 +28,9 @@ urlpatterns = [
     path("", include("api.urls")),
 ]
 
-if settings.DEBUG and not settings.USE_SUPABASE_STORAGE:
+if settings.USE_SUPABASE_STORAGE:
+    urlpatterns += [
+        path("media/<path:path>", media_proxy, name="media-proxy"),
+    ]
+elif settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
