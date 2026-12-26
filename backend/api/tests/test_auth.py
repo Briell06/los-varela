@@ -24,21 +24,23 @@ class ApiKeyPermissionTests(CatalogTestCase):
         }
 
     def test_public_active_reads_work_without_key(self):
-        self.assertEqual(self.client.get("/products/").status_code, status.HTTP_200_OK)
         self.assertEqual(
-            self.client.get("/categories/").status_code, status.HTTP_200_OK
+            self.client.get("/api/v1/products/").status_code, status.HTTP_200_OK
         )
-        detail = self.client.get(f"/products/{self.camisa.pk}/")
+        self.assertEqual(
+            self.client.get("/api/v1/categories/").status_code, status.HTTP_200_OK
+        )
+        detail = self.client.get(f"/api/v1/products/{self.camisa.pk}/")
         self.assertEqual(detail.status_code, status.HTTP_200_OK)
 
     def test_writes_without_key_are_rejected(self):
-        response = self.client.post("/categories/", self._category_upload())
+        response = self.client.post("/api/v1/categories/", self._category_upload())
 
         self.assertIn(
             response.status_code,
             {status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN},
         )
-        delete_response = self.client.delete(f"/products/{self.camisa.pk}/")
+        delete_response = self.client.delete(f"/api/v1/products/{self.camisa.pk}/")
         self.assertIn(
             delete_response.status_code,
             {status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN},
@@ -46,16 +48,42 @@ class ApiKeyPermissionTests(CatalogTestCase):
 
     def test_write_with_invalid_key_is_rejected(self):
         response = self.client.post(
-            "/categories/",
+            "/api/v1/categories/",
             self._category_upload(),
             HTTP_X_API_KEY="wrong-key",
         )
 
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
+    def test_non_ascii_key_is_rejected(self):
+        response = self.client.post(
+            "/api/v1/categories/",
+            self._category_upload(),
+            HTTP_X_API_KEY="cláve-ñ",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_legacy_unversioned_aliases_remain_supported(self):
+        self.assertEqual(self.client.get("/products/").status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            self.client.get("/categories/").status_code, status.HTTP_200_OK
+        )
+        detail = self.client.get(f"/products/{self.camisa.pk}/")
+        self.assertEqual(detail.status_code, status.HTTP_200_OK)
+        protected = self.client.get("/products/", {"include_inactive": "true"})
+        self.assertIn(
+            protected.status_code,
+            {status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN},
+        )
+        with_key = self.client.get(
+            "/products/", {"include_inactive": "true"}, **AUTH_HEADER
+        )
+        self.assertEqual(with_key.status_code, status.HTTP_200_OK)
+
     def test_write_with_valid_key_succeeds(self):
         response = self.client.post(
-            "/categories/",
+            "/api/v1/categories/",
             self._category_upload(),
             **AUTH_HEADER,
         )
@@ -65,21 +93,21 @@ class ApiKeyPermissionTests(CatalogTestCase):
 
     def test_delete_with_valid_key_succeeds(self):
         response = self.client.delete(
-            f"/products/{self.camisa.pk}/",
+            f"/api/v1/products/{self.camisa.pk}/",
             **AUTH_HEADER,
         )
 
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
 
     def test_include_inactive_requires_key(self):
-        without_key = self.client.get("/products/", {"include_inactive": "true"})
+        without_key = self.client.get("/api/v1/products/", {"include_inactive": "true"})
         self.assertIn(
             without_key.status_code,
             {status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN},
         )
 
         with_key = self.client.get(
-            "/products/",
+            "/api/v1/products/",
             {"include_inactive": "true"},
             **AUTH_HEADER,
         )
@@ -89,7 +117,7 @@ class ApiKeyPermissionTests(CatalogTestCase):
     @override_settings(MAX_IMAGE_UPLOAD_BYTES=10)
     def test_oversized_image_upload_is_rejected(self):
         response = self.client.post(
-            "/categories/",
+            "/api/v1/categories/",
             self._category_upload(),
             **AUTH_HEADER,
         )
@@ -100,7 +128,7 @@ class ApiKeyPermissionTests(CatalogTestCase):
     @override_settings(MAX_IMAGE_UPLOAD_BYTES=10)
     def test_oversized_product_image_upload_is_rejected(self):
         response = self.client.patch(
-            f"/products/{self.camisa.pk}/",
+            f"/api/v1/products/{self.camisa.pk}/",
             {
                 "image": SimpleUploadedFile(
                     "cat.png", TINY_PNG, content_type="image/png"
@@ -120,14 +148,14 @@ class ApiKeyPermissionTests(CatalogTestCase):
             "cat.bmp", buffer.getvalue(), content_type="image/bmp"
         )
 
-        response = self.client.post("/categories/", payload, **AUTH_HEADER)
+        response = self.client.post("/api/v1/categories/", payload, **AUTH_HEADER)
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("Formato de imagen no permitido", str(response.json()))
 
     def test_include_inactive_categories_require_key(self):
         response = self.client.get(
-            "/categories/",
+            "/api/v1/categories/",
             {"include_inactive": "true"},
             **AUTH_HEADER,
         )
@@ -138,7 +166,7 @@ class ApiKeyPermissionTests(CatalogTestCase):
     @override_settings(BACKEND_API_KEY="")
     def test_missing_server_key_fails_closed(self):
         response = self.client.delete(
-            f"/products/{self.camisa.pk}/",
+            f"/api/v1/products/{self.camisa.pk}/",
             HTTP_X_API_KEY="anything",
         )
 

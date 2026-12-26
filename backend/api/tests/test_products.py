@@ -20,7 +20,7 @@ class ProductAPITests(CatalogTestCase):
                 category=self.category_hogar,
             )
 
-        response = self.client.get("/products/")
+        response = self.client.get("/api/v1/products/")
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         data = response.json()
@@ -29,7 +29,7 @@ class ProductAPITests(CatalogTestCase):
         self.assertIsNotNone(data["next"])
         self.assertIsNone(data["previous"])
 
-        second_page = self.client.get("/products/?page=2")
+        second_page = self.client.get("/api/v1/products/?page=2")
         self.assertEqual(second_page.status_code, status.HTTP_200_OK)
         second_data = second_page.json()
         self.assertEqual(second_data["count"], 16)
@@ -43,12 +43,12 @@ class ProductAPITests(CatalogTestCase):
         self.assertEqual(len(returned_ids), 16)
 
     def test_invalid_page_returns_not_found(self):
-        response = self.client.get("/products/?page=999")
+        response = self.client.get("/api/v1/products/?page=999")
 
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
     def test_list_only_includes_active_products(self):
-        response = self.client.get("/products/")
+        response = self.client.get("/api/v1/products/")
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         titles = {product["title"] for product in response.json()["results"]}
@@ -60,7 +60,7 @@ class ProductAPITests(CatalogTestCase):
 
     def test_filter_by_category(self):
         response = self.client.get(
-            "/products/", {"category": str(self.category_ropa.pk)}
+            "/api/v1/products/", {"category": str(self.category_ropa.pk)}
         )
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -70,7 +70,7 @@ class ProductAPITests(CatalogTestCase):
         self.assertEqual(titles, {"Camisa de algodón", "Pantalón de mezclilla"})
 
     def test_filter_by_slug(self):
-        response = self.client.get("/products/", {"slug": self.camisa.slug})
+        response = self.client.get("/api/v1/products/", {"slug": self.camisa.slug})
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         data = response.json()
@@ -78,13 +78,13 @@ class ProductAPITests(CatalogTestCase):
         self.assertEqual(data["results"][0]["id"], str(self.camisa.pk))
         self.assertEqual(data["results"][0]["slug"], "camisa-de-algodon")
 
-        missing = self.client.get("/products/", {"slug": "no-existe"})
+        missing = self.client.get("/api/v1/products/", {"slug": "no-existe"})
         self.assertEqual(missing.status_code, status.HTTP_200_OK)
         self.assertEqual(missing.json()["count"], 0)
 
     def test_filter_by_price_range(self):
         response = self.client.get(
-            "/products/", {"min_price": "150.50", "max_price": "249.99"}
+            "/api/v1/products/", {"min_price": "150.50", "max_price": "249.99"}
         )
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -94,7 +94,7 @@ class ProductAPITests(CatalogTestCase):
 
     def test_price_range_includes_boundaries(self):
         response = self.client.get(
-            "/products/", {"min_price": "100.00", "max_price": "180.00"}
+            "/api/v1/products/", {"min_price": "100.00", "max_price": "180.00"}
         )
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -102,26 +102,26 @@ class ProductAPITests(CatalogTestCase):
         self.assertEqual(titles, {"Camisa de algodón", "Lámpara de mesa"})
 
     def test_invalid_price_filter_returns_bad_request(self):
-        response = self.client.get("/products/", {"min_price": "abc"})
+        response = self.client.get("/api/v1/products/", {"min_price": "abc"})
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_search_by_title_category_and_description(self):
-        by_title = self.client.get("/products/", {"search": "camisa"})
+        by_title = self.client.get("/api/v1/products/", {"search": "camisa"})
         self.assertEqual(by_title.status_code, status.HTTP_200_OK)
         self.assertEqual(
             [product["title"] for product in by_title.json()["results"]],
             ["Camisa de algodón"],
         )
 
-        by_category = self.client.get("/products/", {"search": "Hogar"})
+        by_category = self.client.get("/api/v1/products/", {"search": "Hogar"})
         self.assertEqual(by_category.status_code, status.HTTP_200_OK)
         self.assertEqual(
             [product["title"] for product in by_category.json()["results"]],
             ["Lámpara de mesa"],
         )
 
-        by_description = self.client.get("/products/", {"search": "sala"})
+        by_description = self.client.get("/api/v1/products/", {"search": "sala"})
         self.assertEqual(by_description.status_code, status.HTTP_200_OK)
         self.assertEqual(
             [product["title"] for product in by_description.json()["results"]],
@@ -129,7 +129,7 @@ class ProductAPITests(CatalogTestCase):
         )
 
     def test_search_excludes_inactive_products(self):
-        response = self.client.get("/products/", {"search": "oculta"})
+        response = self.client.get("/api/v1/products/", {"search": "oculta"})
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.json()["count"], 0)
@@ -145,26 +145,26 @@ class ProductAPITests(CatalogTestCase):
         )
 
         for query in ("platano", "PLÁTANO", "Plátano"):
-            response = self.client.get("/products/", {"search": query})
+            response = self.client.get("/api/v1/products/", {"search": query})
             self.assertEqual(response.status_code, status.HTTP_200_OK)
             data = response.json()
             self.assertEqual(data["count"], 1)
             self.assertEqual(data["results"][0]["title"], "Plátano macho")
 
-        response = self.client.get("/products/", {"search": "lampara"})
+        response = self.client.get("/api/v1/products/", {"search": "lampara"})
         self.assertEqual(
             [product["title"] for product in response.json()["results"]],
             ["Lámpara de mesa"],
         )
 
-        response = self.client.get("/products/", {"search": "algodon"})
+        response = self.client.get("/api/v1/products/", {"search": "algodon"})
         self.assertEqual(
             [product["title"] for product in response.json()["results"]],
             ["Camisa de algodón"],
         )
 
     def test_search_supports_multiple_terms(self):
-        response = self.client.get("/products/", {"search": "camisa algodon"})
+        response = self.client.get("/api/v1/products/", {"search": "camisa algodon"})
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         data = response.json()
@@ -172,14 +172,14 @@ class ProductAPITests(CatalogTestCase):
         self.assertEqual(data["results"][0]["title"], "Camisa de algodón")
 
     def test_order_by_price(self):
-        ascending = self.client.get("/products/", {"ordering": "price"})
+        ascending = self.client.get("/api/v1/products/", {"ordering": "price"})
         self.assertEqual(ascending.status_code, status.HTTP_200_OK)
         self.assertEqual(
             [product["title"] for product in ascending.json()["results"]],
             ["Camisa de algodón", "Lámpara de mesa", "Pantalón de mezclilla"],
         )
 
-        descending = self.client.get("/products/", {"ordering": "-price"})
+        descending = self.client.get("/api/v1/products/", {"ordering": "-price"})
         self.assertEqual(descending.status_code, status.HTTP_200_OK)
         self.assertEqual(
             [product["title"] for product in descending.json()["results"]],
@@ -187,14 +187,14 @@ class ProductAPITests(CatalogTestCase):
         )
 
     def test_order_by_title(self):
-        ascending = self.client.get("/products/", {"ordering": "title"})
+        ascending = self.client.get("/api/v1/products/", {"ordering": "title"})
         self.assertEqual(ascending.status_code, status.HTTP_200_OK)
         self.assertEqual(
             [product["title"] for product in ascending.json()["results"]],
             ["Camisa de algodón", "Lámpara de mesa", "Pantalón de mezclilla"],
         )
 
-        descending = self.client.get("/products/", {"ordering": "-title"})
+        descending = self.client.get("/api/v1/products/", {"ordering": "-title"})
         self.assertEqual(descending.status_code, status.HTTP_200_OK)
         self.assertEqual(
             [product["title"] for product in descending.json()["results"]],
@@ -202,14 +202,14 @@ class ProductAPITests(CatalogTestCase):
         )
 
     def test_order_by_created_at(self):
-        ascending = self.client.get("/products/", {"ordering": "created_at"})
+        ascending = self.client.get("/api/v1/products/", {"ordering": "created_at"})
         self.assertEqual(ascending.status_code, status.HTTP_200_OK)
         self.assertEqual(
             [product["title"] for product in ascending.json()["results"]],
             ["Camisa de algodón", "Lámpara de mesa", "Pantalón de mezclilla"],
         )
 
-        descending = self.client.get("/products/", {"ordering": "-created_at"})
+        descending = self.client.get("/api/v1/products/", {"ordering": "-created_at"})
         self.assertEqual(descending.status_code, status.HTTP_200_OK)
         self.assertEqual(
             [product["title"] for product in descending.json()["results"]],
@@ -218,7 +218,7 @@ class ProductAPITests(CatalogTestCase):
 
     def test_combine_filters_search_and_ordering(self):
         response = self.client.get(
-            "/products/",
+            "/api/v1/products/",
             {
                 "category": str(self.category_ropa.pk),
                 "min_price": "150",
@@ -234,7 +234,7 @@ class ProductAPITests(CatalogTestCase):
 
     def test_category_products_are_fetched_from_products_endpoint(self):
         response = self.client.get(
-            "/products/", {"category": str(self.category_hogar.pk)}
+            "/api/v1/products/", {"category": str(self.category_hogar.pk)}
         )
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -243,7 +243,7 @@ class ProductAPITests(CatalogTestCase):
         self.assertEqual(data["results"][0]["title"], "Lámpara de mesa")
 
     def test_product_exposes_category_id(self):
-        response = self.client.get(f"/products/{self.camisa.pk}/")
+        response = self.client.get(f"/api/v1/products/{self.camisa.pk}/")
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         data = response.json()

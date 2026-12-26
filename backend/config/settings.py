@@ -124,6 +124,7 @@ WSGI_APPLICATION = "config.wsgi.application"
 # DIRECT_DATABASE_URL when configured, falling back to DATABASE_URL.
 
 DIRECT_DB_COMMANDS = {
+    "audit_catalog",
     "createsuperuser",
     "dbshell",
     "dumpdata",

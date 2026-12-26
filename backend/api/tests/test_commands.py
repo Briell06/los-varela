@@ -1,6 +1,7 @@
 import json
 import shutil
 import tempfile
+from decimal import Decimal
 from io import BytesIO, StringIO
 from unittest.mock import patch
 from uuid import uuid4
@@ -11,6 +12,7 @@ from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
 from PIL import Image
 
+from api.management.commands.audit_catalog import Command as AuditCatalogCommand
 from api.models import Category, Product
 
 SOURCE_URL = "https://source.example"
@@ -270,6 +272,47 @@ class ImportCatalogCommandTests(CommandTestCase):
                 stdout=StringIO(),
             )
 
+    def test_import_rejects_non_http_image_url(self):
+        categories, products, _ = self._source_fixture()
+        categories[0]["image"] = "file:///etc/passwd"
+        stdout = StringIO()
+        stderr = StringIO()
+
+        with patch(
+            "api.management.commands.import_catalog.urlopen",
+            side_effect=self._fake_urlopen(categories, products),
+        ):
+            with self.assertRaises(CommandError):
+                call_command(
+                    "import_catalog",
+                    source_url=SOURCE_URL,
+                    stdout=stdout,
+                    stderr=stderr,
+                )
+
+        self.assertIn("Unsupported image URL scheme", stderr.getvalue())
+
+    def test_import_rejects_fake_price_not_greater_than_price(self):
+        categories, products, _ = self._source_fixture()
+        products[0]["fake_price"] = 50
+        stdout = StringIO()
+        stderr = StringIO()
+
+        with patch(
+            "api.management.commands.import_catalog.urlopen",
+            side_effect=self._fake_urlopen(categories, products),
+        ):
+            with self.assertRaises(CommandError):
+                call_command(
+                    "import_catalog",
+                    source_url=SOURCE_URL,
+                    stdout=stdout,
+                    stderr=stderr,
+                )
+
+        self.assertIn("fake_price must be greater than price", stderr.getvalue())
+        self.assertFalse(Product.objects.filter(slug="camisa").exists())
+
 
 class AuditCatalogCommandTests(CommandTestCase):
     def _create_catalog(self):
@@ -304,41 +347,56 @@ class AuditCatalogCommandTests(CommandTestCase):
         self.assertIn("Catalog audit passed.", output)
         self.assertNotIn("WARNING:", output)
 
-    def test_audit_fails_on_fake_price_not_greater_than_price(self):
-        category = Category.objects.create(
-            title="Ropa", image="category_images/ropa.jpg"
-        )
-        equal_price = Product.objects.create(
+    def test_check_fake_price_flags_violations(self):
+        command = AuditCatalogCommand()
+        equal_price = Product(
+            id=uuid4(),
             title="Camisa",
-            slug="camisa",
-            description="Camisa de prueba",
-            price="100.00",
-            fake_price="100.00",
-            image="product_images/camisa.jpg",
-            category=category,
+            price=Decimal("100.00"),
+            fake_price=Decimal("100.00"),
         )
-        lower_price = Product.objects.create(
+        lower_price = Product(
+            id=uuid4(),
             title="Pantalón",
-            slug="pantalon",
-            description="Pantalón de prueba",
-            price="200.00",
-            fake_price="50.00",
-            image="product_images/pantalon.jpg",
-            category=category,
-            is_active=False,
+            price=Decimal("200.00"),
+            fake_price=Decimal("50.00"),
         )
+        valid = Product(
+            id=uuid4(),
+            title="Válido",
+            price=Decimal("100.00"),
+            fake_price=Decimal("150.00"),
+        )
+        no_fake_price = Product(
+            id=uuid4(),
+            title="Sin precio falso",
+            price=Decimal("100.00"),
+            fake_price=None,
+        )
+
+        issues = command._check_fake_price(
+            [equal_price, lower_price, valid, no_fake_price]
+        )
+
+        self.assertEqual(len(issues), 2)
+        self.assertTrue(any(str(equal_price.id) in issue for issue in issues))
+        self.assertTrue(any(str(lower_price.id) in issue for issue in issues))
+        self.assertTrue(all("fake_price" in issue for issue in issues))
+
+    def test_audit_fails_when_blocking_issues_exist(self):
         stdout = StringIO()
         stderr = StringIO()
 
-        with self.assertRaises(CommandError) as ctx:
-            call_command("audit_catalog", stdout=stdout, stderr=stderr)
+        with patch.object(
+            AuditCatalogCommand,
+            "_check_fake_price",
+            return_value=["product abc: fake_price must be greater than price"],
+        ):
+            with self.assertRaises(CommandError) as ctx:
+                call_command("audit_catalog", stdout=stdout, stderr=stderr)
 
         self.assertIn("blocking issue", str(ctx.exception))
-
-        errors = stderr.getvalue()
-        self.assertIn(str(equal_price.id), errors)
-        self.assertIn(str(lower_price.id), errors)
-        self.assertIn("fake_price", errors)
+        self.assertIn("fake_price", stderr.getvalue())
 
     def test_audit_reports_warnings_without_failing(self):
         category = Category.objects.create(
