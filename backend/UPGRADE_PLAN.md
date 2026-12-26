@@ -60,6 +60,7 @@ This document is the source of truth for the backend modernization work. It cove
 
 - [x] Fix `api/admin.py` image previews with argument-based `format_html()` and empty-image guard.
 - [x] Run with `python -Wd` and clear deprecation warnings.
+- [x] Remove Django admin in Phase 6 (admin app, `api/admin.py`, `/admin/` route, admin static/collectstatic pipeline).
 - [x] Refactor `config/settings.py` for environment-driven settings:
   - [x] `DATABASE_URL` runtime and `DIRECT_DATABASE_URL` for administrative commands; Postgres cursor/prepared-statement settings for transaction pooling.
   - [x] Supabase Storage via `STORAGES` / `config.storage.SupabaseS3Storage`; local filesystem fallback.
@@ -80,7 +81,7 @@ This document is the source of truth for the backend modernization work. It cove
 - [x] Admin: `is_active` filters, valid image previews, Spanish labels/prepopulated slug preserved.
 - [x] `import_catalog` management command implemented with dry-run, image storage, inactive nested product recovery, title-based category resolution, and idempotent updates.
 - [x] Live dry-run against source (`--dry-run --skip-images`) succeeded: 10 categories, 213 products (81 inactive).
-- [x] Test suite split into `api/tests/` including products, categories, auth, admin, commands, schema, storage (42 tests passing; 85% coverage).
+- [x] Test suite split into `api/tests/` including products, categories, auth, commands, schema, storage (later expanded in Phase 6; 91 tests, ~84% coverage).
 - [ ] Run full import against Supabase and verify records/images (pending DB/storage credentials).
 
 ## Phase 4 — Write protection and API key
@@ -107,6 +108,15 @@ This document is the source of truth for the backend modernization work. It cove
 - [ ] Cut over frontend to the backend Vercel URL; verify storefront/admin; retire PythonAnywhere/Render references after rollback window.
 - [x] Update `backend/README.md`, `backend/UPGRADE_PLAN.md`, and backend docs; update project-level context docs as part of rollout.
 
+## Phase 6 — Hardening, API v1, and data integrity
+
+- [x] Performance: shared image utilities/validators; 4 MB upload limit (`MAX_IMAGE_UPLOAD_BYTES`); bounded storage reads; streaming `/media/<path>` proxy (and streaming Supabase `_open`); import image size/format validation.
+- [x] Security: API key comparison over UTF-8 bytes (non-ASCII → 401); OpenAPI public reads no longer require `ApiKeyAuth`; Django admin app/route/static pipeline removed; DRF throttling (`public_read` 600/min, `api_write` 60/min) with `429` tests; import image URL scheme validation; `backend/.env.example`.
+- [x] API versioning: canonical `/api/v1/` routes; legacy root aliases temporary; schema preprocessing hides legacy paths; frontend server API clients updated to `/api/v1/`.
+- [x] Data integrity: `fake_price` must be null or `> price` (model constraint, serializer, import validation, migration `0004` audit pre-check, `audit_catalog` command); `Product.category` `on_delete=PROTECT` with HTTP 409 on delete; frontend admin cross-field validation, image copy sync, and disabled category delete while products exist.
+- [x] Tests expanded to 91 (coverage ~84%); docs updated (`API_SECURITY.md`, `API_VERSIONING.md`, `CATALOG_MIGRATION.md`, `VERCEL_SUPABASE_DEPLOYMENT.md`, `README.md`, `CONTEXT.md`, `AGENTS.md`, `frontend/README.md`).
+- [ ] Run `audit_catalog` and apply migration `0004` against production Supabase; verify category delete protection and `fake_price` validation on deployed frontend.
+
 ## Verification commands
 
 Run from `backend/`:
@@ -116,10 +126,10 @@ uv sync --frozen
 uv run python -Wd manage.py test
 uv run python manage.py check
 uv run python manage.py makemigrations --check --dry-run
+uv run python manage.py audit_catalog
 uv run ruff check .
 uv run ruff format --check .
 DEBUG=false SECRET_KEY=... uv run python manage.py check --deploy
-uv run python manage.py collectstatic --noinput
 ```
 
 Postgres/Supabase verification still required:

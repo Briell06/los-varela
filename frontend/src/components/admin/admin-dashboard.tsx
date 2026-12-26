@@ -268,6 +268,14 @@ export function AdminDashboard({ token }: AdminDashboardProps) {
 	const handleDeleteCategory = async (id: string) => {
 		setActionError(null);
 
+		if (products.some((product) => product.category_id === id)) {
+			setDeleteCategoryId(null);
+			setActionError(
+				"No se puede eliminar la categoría mientras tenga productos asociados. Elimina primero sus productos.",
+			);
+			return;
+		}
+
 		try {
 			await deleteCategory.mutateAsync(id);
 			setDeleteCategoryId(null);
@@ -957,6 +965,9 @@ export function AdminDashboard({ token }: AdminDashboardProps) {
 										const isToggling =
 											updateCategory.isPending &&
 											updateCategory.variables?.id === category.id;
+										const categoryProductCount = products.filter(
+											(product) => product.category_id === category.id,
+										).length;
 
 										return (
 											<li key={category.id}>
@@ -1047,8 +1058,14 @@ export function AdminDashboard({ token }: AdminDashboardProps) {
 													{deleteCategoryId === category.id ? (
 														<div className="flex flex-col gap-2 rounded-xl border border-destructive/30 bg-destructive/5 p-3">
 															<p className="text-sm leading-relaxed">
-																¿Eliminar <strong>{category.title}</strong>? Los
-																productos asociados también podrían eliminarse.
+																¿Eliminar <strong>{category.title}</strong>?{" "}
+																{categoryProductCount > 0
+																	? `Tiene ${categoryProductCount} ${
+																			categoryProductCount === 1
+																				? "producto"
+																				: "productos"
+																		}. Elimínalos primero para poder borrarla.`
+																	: "Esta acción no se puede deshacer."}
 															</p>
 															<div className="flex flex-wrap gap-2">
 																<Button
@@ -1056,7 +1073,9 @@ export function AdminDashboard({ token }: AdminDashboardProps) {
 																	variant="destructive"
 																	size="sm"
 																	className="h-10 rounded-full"
-																	disabled={isDeleting}
+																	disabled={
+																		isDeleting || categoryProductCount > 0
+																	}
 																	onClick={() =>
 																		void handleDeleteCategory(category.id)
 																	}

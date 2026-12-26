@@ -1,5 +1,7 @@
 from decimal import Decimal
 
+from django.db import IntegrityError, transaction
+from django.test import override_settings
 from rest_framework import status
 
 from api.models import Product
@@ -247,3 +249,66 @@ class ProductAPITests(CatalogTestCase):
         data = response.json()
         self.assertEqual(data["category"], "Ropa")
         self.assertEqual(data["category_id"], str(self.category_ropa.pk))
+
+
+@override_settings(BACKEND_API_KEY="test-api-key")
+class ProductFakePriceValidationTests(CatalogTestCase):
+    auth_header = {"HTTP_X_API_KEY": "test-api-key"}
+
+    def test_fake_price_must_be_greater_than_price(self):
+        response = self.client.patch(
+            f"/api/v1/products/{self.camisa.pk}/",
+            {"fake_price": "100.00"},
+            format="json",
+            **self.auth_header,
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("fake_price", response.json())
+        self.assertIn("mayor que el precio", str(response.json()["fake_price"]))
+
+    def test_updating_price_above_existing_fake_price_is_rejected(self):
+        response = self.client.patch(
+            f"/api/v1/products/{self.camisa.pk}/",
+            {"price": "150.00"},
+            format="json",
+            **self.auth_header,
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("fake_price", response.json())
+
+    def test_valid_fake_price_update_succeeds(self):
+        response = self.client.patch(
+            f"/api/v1/products/{self.camisa.pk}/",
+            {"fake_price": "175.00"},
+            format="json",
+            **self.auth_header,
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.json()["fake_price"], 175)
+
+    def test_clearing_fake_price_is_allowed(self):
+        response = self.client.patch(
+            f"/api/v1/products/{self.camisa.pk}/",
+            {"fake_price": None},
+            format="json",
+            **self.auth_header,
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIsNone(response.json()["fake_price"])
+
+    def test_database_constraint_rejects_invalid_fake_price(self):
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                Product.objects.create(
+                    title="Producto inválido",
+                    slug="producto-invalido",
+                    description="No debe guardarse",
+                    price=Decimal("100.00"),
+                    fake_price=Decimal("100.00"),
+                    image="product_images/invalido.jpg",
+                    category=self.category_ropa,
+                )

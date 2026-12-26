@@ -6,7 +6,7 @@ export async function fetchAllCategoriesFromBackend(): Promise<Category[]> {
 	let page = 1;
 
 	while (true) {
-		const response = await apiGet("/categories/", {
+		const response = await apiGet("/api/v1/categories/", {
 			schema: paginatedCategoriesSchema,
 			params: { page },
 		});

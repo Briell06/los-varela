@@ -90,7 +90,7 @@ export function ProductAdminForm({
 				productTitleValidator(value.title),
 				productCategoryValidator(value.category_id),
 				productPriceValidator(value.price),
-				productFakePriceValidator(value.fake_price),
+				productFakePriceValidator(value.fake_price, value.price),
 				productDescriptionValidator(value.description),
 				imageFileValidator(value.image, { required: !isEditing }),
 			].filter((error): error is string => Boolean(error));
@@ -271,7 +271,8 @@ export function ProductAdminForm({
 						<form.Field
 							name="fake_price"
 							validators={{
-								onChange: ({ value }) => productFakePriceValidator(value),
+								onChange: ({ value }) =>
+									productFakePriceValidator(value, form.getFieldValue("price")),
 							}}
 						>
 							{(field) => {
@@ -358,7 +359,7 @@ export function ProductAdminForm({
 										description={
 											isEditing
 												? "Si no eliges una imagen, se conserva la actual."
-												: "JPG, PNG o WebP. Máximo 5 MB."
+												: "JPG, PNG, WebP, GIF o AVIF. Máximo 4 MB."
 										}
 										className="sm:col-span-2"
 									>
@@ -376,7 +377,7 @@ export function ProductAdminForm({
 												id={id}
 												name={field.name}
 												type="file"
-												accept="image/*"
+												accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
 												onChange={(event) =>
 													field.handleChange(event.target.files?.[0] ?? null)
 												}

@@ -21,7 +21,9 @@ class ApiKeyAuthentication(BaseAuthentication):
             return None
 
         expected_key = getattr(settings, "BACKEND_API_KEY", "") or ""
-        if not expected_key or not secrets.compare_digest(provided_key, expected_key):
+        if not expected_key or not secrets.compare_digest(
+            provided_key.encode("utf-8"), expected_key.encode("utf-8")
+        ):
             raise AuthenticationFailed("Clave de API inválida.")
 
         return (AnonymousUser(), API_KEY_AUTHENTICATED)

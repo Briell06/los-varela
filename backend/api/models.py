@@ -1,6 +1,7 @@
 import uuid
 
 from django.db import models
+from django.db.models import F
 from django.utils.html import format_html
 
 
@@ -61,7 +62,7 @@ class Product(models.Model):
     )
     category = models.ForeignKey(
         Category,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         verbose_name="Categoría",
         related_name="products",
     )
@@ -91,6 +92,11 @@ class Product(models.Model):
             models.CheckConstraint(
                 condition=models.Q(price__gte=0),
                 name="product_price_gte_zero",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(fake_price__isnull=True)
+                | models.Q(fake_price__gt=F("price")),
+                name="product_fake_price_gt_price",
             ),
         ]
 

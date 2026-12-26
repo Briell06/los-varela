@@ -12,7 +12,7 @@ export async function fetchProductsFromBackend(
 ): Promise<PaginatedProducts> {
 	const normalizedParams = normalizeProductListParams(params);
 
-	return apiGet("/products/", {
+	return apiGet("/api/v1/products/", {
 		schema: paginatedProductsSchema,
 		params: {
 			page: normalizedParams.page,
@@ -44,7 +44,7 @@ export async function fetchAllProductsFromBackend(): Promise<Product[]> {
 }
 
 export async function fetchProductFromBackend(id: string): Promise<Product> {
-	return apiGet(`/products/${encodeURIComponent(id)}/`, {
+	return apiGet(`/api/v1/products/${encodeURIComponent(id)}/`, {
 		schema: productSchema,
 	});
 }
@@ -52,7 +52,7 @@ export async function fetchProductFromBackend(id: string): Promise<Product> {
 export async function fetchProductBySlugFromBackend(
 	slug: string,
 ): Promise<Product> {
-	const response = await apiGet("/products/", {
+	const response = await apiGet("/api/v1/products/", {
 		schema: paginatedProductsSchema,
 		params: { slug },
 	});

@@ -27,7 +27,10 @@ export const productPriceValidator = (value: string) => {
 	return Number(parsed.data) > 0 ? undefined : "El precio debe ser mayor a 0.";
 };
 
-export const productFakePriceValidator = (value: string) => {
+export const productFakePriceValidator = (
+	value: string,
+	priceValue?: string,
+) => {
 	const normalized = value.trim();
 	if (normalized === "") {
 		return undefined;
@@ -39,9 +42,16 @@ export const productFakePriceValidator = (value: string) => {
 	if (!parsed.success) {
 		return firstError(parsed);
 	}
-	return Number(parsed.data) >= 0
-		? undefined
-		: "El precio falso no puede ser negativo.";
+	const fakePrice = Number(parsed.data);
+	const price = priceValue?.trim() ? Number(priceValue.trim()) : null;
+	if (
+		!Number.isFinite(fakePrice) ||
+		fakePrice <= 0 ||
+		(price !== null && Number.isFinite(price) && fakePrice <= price)
+	) {
+		return "El precio anterior debe ser mayor que el precio actual.";
+	}
+	return undefined;
 };
 
 export const productDescriptionValidator = (value: string) =>
@@ -64,6 +74,14 @@ export const categoryTitleValidator = (value: string) =>
 			.safeParse(value),
 	);
 
+const IMAGE_TYPES = new Set([
+	"image/jpeg",
+	"image/png",
+	"image/webp",
+	"image/gif",
+	"image/avif",
+]);
+
 export const imageFileValidator = (
 	value: File | null,
 	{ required }: { required: boolean },
@@ -71,11 +89,11 @@ export const imageFileValidator = (
 	if (!value) {
 		return required ? "Selecciona una imagen." : undefined;
 	}
-	if (!value.type.startsWith("image/")) {
-		return "Selecciona un archivo de imagen válido (JPG, PNG o WebP).";
+	if (!IMAGE_TYPES.has(value.type)) {
+		return "Selecciona una imagen JPG, PNG, WebP, GIF o AVIF.";
 	}
-	if (value.size > 5 * 1024 * 1024) {
-		return "La imagen no puede superar 5 MB.";
+	if (value.size > 4 * 1024 * 1024) {
+		return "La imagen no puede superar 4 MB.";
 	}
 	return undefined;
 };

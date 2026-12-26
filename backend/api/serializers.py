@@ -18,6 +18,23 @@ class ProductSerializer(ImageValidationMixin, serializers.ModelSerializer):
         queryset=Category.objects.all(),
     )
 
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        price = (
+            attrs["price"]
+            if "price" in attrs
+            else getattr(self.instance, "price", None)
+        )
+        if "fake_price" in attrs:
+            fake_price = attrs["fake_price"]
+        else:
+            fake_price = getattr(self.instance, "fake_price", None)
+        if price is not None and fake_price is not None and fake_price <= price:
+            raise serializers.ValidationError(
+                {"fake_price": "El precio falso debe ser mayor que el precio."}
+            )
+        return attrs
+
     class Meta:
         model = Product
         fields = (

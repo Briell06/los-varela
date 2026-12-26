@@ -168,7 +168,7 @@ export function CategoryAdminForm({
 									description={
 										isEditing
 											? "Si no eliges una imagen, se conserva la actual."
-											: "JPG, PNG o WebP. Máximo 5 MB."
+											: "JPG, PNG, WebP, GIF o AVIF. Máximo 4 MB."
 									}
 								>
 									<div className="flex flex-col gap-3">
@@ -185,7 +185,7 @@ export function CategoryAdminForm({
 											id={id}
 											name={field.name}
 											type="file"
-											accept="image/*"
+											accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
 											onChange={(event) =>
 												field.handleChange(event.target.files?.[0] ?? null)
 											}

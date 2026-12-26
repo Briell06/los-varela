@@ -84,7 +84,7 @@ async function fetchAllAdminProducts(): Promise<Product[]> {
 	let page = 1;
 
 	while (true) {
-		const response = await apiGet("/products/", {
+		const response = await apiGet("/api/v1/products/", {
 			schema: paginatedProductsSchema,
 			params: {
 				page,
@@ -111,7 +111,7 @@ async function fetchAllAdminCategories(): Promise<Category[]> {
 	let page = 1;
 
 	while (true) {
-		const response = await apiGet("/categories/", {
+		const response = await apiGet("/api/v1/categories/", {
 			schema: paginatedCategoriesSchema,
 			params: {
 				page,
@@ -145,7 +145,7 @@ export async function fetchAdminCatalogFromBackend(): Promise<{
 }
 
 export function createProductFromBackend(formData: FormData): Promise<Product> {
-	return apiSend("/products/", {
+	return apiSend("/api/v1/products/", {
 		method: "POST",
 		schema: productSchema,
 		body: formData,
@@ -157,7 +157,7 @@ export function updateProductFromBackend(
 	id: string,
 	formData: FormData,
 ): Promise<Product> {
-	return apiSend(`/products/${encodeURIComponent(id)}/`, {
+	return apiSend(`/api/v1/products/${encodeURIComponent(id)}/`, {
 		method: "PATCH",
 		schema: productSchema,
 		body: formData,
@@ -167,7 +167,7 @@ export function updateProductFromBackend(
 }
 
 export async function deleteProductFromBackend(id: string): Promise<void> {
-	await apiDelete(`/products/${encodeURIComponent(id)}/`, {
+	await apiDelete(`/api/v1/products/${encodeURIComponent(id)}/`, {
 		params: { include_inactive: true },
 		headers: backendRequestHeaders(),
 	});
@@ -176,7 +176,7 @@ export async function deleteProductFromBackend(id: string): Promise<void> {
 export function createCategoryFromBackend(
 	formData: FormData,
 ): Promise<Category> {
-	return apiSend("/categories/", {
+	return apiSend("/api/v1/categories/", {
 		method: "POST",
 		schema: categorySchema,
 		body: formData,
@@ -188,7 +188,7 @@ export function updateCategoryFromBackend(
 	id: string,
 	formData: FormData,
 ): Promise<Category> {
-	return apiSend(`/categories/${encodeURIComponent(id)}/`, {
+	return apiSend(`/api/v1/categories/${encodeURIComponent(id)}/`, {
 		method: "PATCH",
 		schema: categorySchema,
 		body: formData,
@@ -198,7 +198,7 @@ export function updateCategoryFromBackend(
 }
 
 export async function deleteCategoryFromBackend(id: string): Promise<void> {
-	await apiDelete(`/categories/${encodeURIComponent(id)}/`, {
+	await apiDelete(`/api/v1/categories/${encodeURIComponent(id)}/`, {
 		params: { include_inactive: true },
 		headers: backendRequestHeaders(),
 	});

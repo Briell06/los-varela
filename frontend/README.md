@@ -94,6 +94,8 @@ The root `package.json` also provides the `shadcn` CLI devDependency and `openco
 
 The Django backend runs by default at `http://localhost:8000` (see `backend/README.md`). Set `VITE_API_BASE_URL` to override the base URL (defaults to `http://localhost:8000`). All product prices are in **USD** and formatted via `formatPrice` (`src/lib/format.ts`).
 
+Backend endpoints use versioned `/api/v1/` paths; server API clients call `/api/v1/products/` and `/api/v1/categories/`. Unversioned legacy aliases are kept temporarily on the backend for compatibility (see `backend/docs/API_VERSIONING.md`).
+
 API access and TanStack Query helpers live in `src/lib/api/`:
 - `client.server.ts` — server-only fetch client with error handling and Zod response validation.
 - `params.ts` — Zod schemas/types for product filters, `/productos` route search params, and path params.
@@ -108,7 +110,7 @@ API access and TanStack Query helpers live in `src/lib/api/`:
 - `admin.ts` — admin catalog query and mutation hooks with cache invalidation for admin and public product/category queries.
 - `query-config.ts` — `QUERY_CACHE_TIME` set to 30 minutes (`staleTime` and `gcTime`), applied in the root `QueryClient` defaults and query options.
 
-Category lists do not include nested products. Category products are fetched through the products endpoint using the `category` query parameter (UUID): `/products/?category=<category-uuid>`.
+Category lists do not include nested products. Category products are fetched through the products endpoint using the `category` query parameter (UUID): `/api/v1/products/?category=<category-uuid>`.
 
 ```tsx
 import { useInfiniteProducts } from "#/lib/api";
@@ -128,13 +130,15 @@ Route data loading:
 - `src/routes/categorias.tsx` loads all categories with `context.queryClient.query(categoriesQueryOptions())` and has a route-level `CategoriesPageError`.
 - `src/routes/productos_.$slug.tsx` validates the product slug path param with `slugParamsSchema`, loads product detail with `productBySlugQueryOptions(params.slug)` (which calls the backend `slug` filter), and renders `ProductDetailSkeleton`/`ProductDetailNotFound`/`ProductDetailError`. Legacy UUID paths (`idParamsSchema`) fetch by ID and permanently redirect (301) to the canonical slug URL. The loader also prefetches related products (`productsInfiniteQueryOptions({ search: product.category })`) so the related carousel is server-rendered with crawlable internal product links.
 
-Frontend routes (URL paths) are in Spanish: `/`, `/productos`, `/productos/$slug` (product slug path param), `/categorias`, `/carrito`, plus private `/admin`. Backend API endpoints remain English (`/products/`, `/categories/`).
+Frontend routes (URL paths) are in Spanish: `/`, `/productos`, `/productos/$slug` (product slug path param), `/categorias`, `/carrito`, plus private `/admin`. Backend API endpoints are English and versioned (`/api/v1/products/`, `/api/v1/categories/`).
 
 ## Administración (`/admin`)
 
 - Set the server-only `ADMIN_PASSWORD` and `BACKEND_API_KEY` environment variables (see `.env.example`). Both are read in server functions via `process.env` and never exposed to the client. `BACKEND_API_KEY` must match the backend's `BACKEND_API_KEY` and is sent as `X-API-Key` for writes and `include_inactive=true` catalog fetches.
 - `/admin` shows a TanStack Form password prompt when there is no persisted session. Successful login returns an HMAC token derived from `ADMIN_PASSWORD`; the token is stored in Zustand persist under `los-varela-admin` (localStorage), so the admin does not need to enter the password again until logging out. Changing `ADMIN_PASSWORD` invalidates existing tokens.
-- The admin dashboard manages products and categories (create, edit, delete, toggle visibility) using server functions protected by token validation, multipart uploads for images, and TanStack Query mutations that invalidate both admin and public catalog caches. Admin product search filters include visibility (todos/activos/ocultos), category, text search, and ordering. Product slugs are generated automatically from the product name; opening a create/edit form scrolls it into view. Admin text search is also accent-insensitive (`normalizeSearchText`), matching the backend storefront search behavior.
+- The admin dashboard manages products and categories (create, edit, delete, toggle visibility) using server functions protected by token validation, multipart uploads for images, and TanStack Query mutations that invalidate both admin and public catalog caches. Admin product search filters include visibility (todos/activos/ocultos), category, text search, and ordering. Product slugs are generated automatically from the product name; opening a create/edit form scrolls it into view. Admin text search is also accent-insensitive (`normalizeSearchText`), matching the backend storefront search behavior. The Django admin is not installed; this panel is the only admin UI.
+- Admin product validation requires `fake_price` (when entered) to be strictly greater than `price` and surfaces backend validation/conflict errors. Images are limited to JPEG, PNG, WebP, GIF, or AVIF up to 4 MB (`MAX_IMAGE_UPLOAD_BYTES` on the backend).
+- Categories with products cannot be deleted: the confirmation explains the category has products and disables deletion until its products are deleted, matching the backend's `on_delete=PROTECT` HTTP 409 response.
 - Admin catalog fetches include inactive products/categories via `include_inactive=true`; storefront queries remain active-only.
 
 ## Carrito y compra por WhatsApp

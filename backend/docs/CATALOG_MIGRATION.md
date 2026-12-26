@@ -41,6 +41,7 @@ Options:
 - `--active-only` — skip inactive records, including inactive nested products.
 - `--skip-images` — skip image downloads/uploads.
 - `--timeout` — HTTP timeout in seconds (default 30).
+- `--image-workers` — concurrent image download/upload workers (default 8).
 
 Behavior:
 
@@ -48,8 +49,8 @@ Behavior:
 2. Fetches `/products/`; merges by record id, preferring the dedicated products endpoint when both sources contain a record.
 3. Fetches categories first, preserving UUIDs, titles, image paths, `is_active`, and timestamps. Timestamps are written after save because `auto_now`/`auto_now_add` fields would otherwise overwrite them.
 4. Imports products next, resolving category by `category_id` or category title, preserving UUID, slug, description, price, optional `fake_price`, `is_active`, `category`, and timestamps.
-5. Downloads images with timeout/size limits (10 MB max) and stores them through `default_storage` under the same relative paths (`category_images/...`, `product_images/...`), skipping upload when an existing object has the same size. `--dry-run` downloads/validates images without saving; `--skip-images` bypasses them.
-6. Uses `update_or_create` inside per-record transactions; reruns are idempotent. Records absent from the source are not deleted.
+5. Downloads images with timeout/size limits (`MAX_IMAGE_UPLOAD_BYTES`, default 4 MB), requires `http`/`https` image URLs, validates that the bytes are an allowed image format, and stores them through `default_storage` under the same relative paths (`category_images/...`, `product_images/...`), skipping upload when an existing object has the same size. `--dry-run` downloads/validates images without saving; `--skip-images` bypasses them.
+6. Uses `update_or_create` inside per-record transactions; reruns are idempotent. Records absent from the source are not deleted. Rejects negative prices and `fake_price <= price` per record.
 7. Prints a summary of created/updated/inactive records and image counts; exits with `CommandError` if any record/image errors occurred.
 
 A live dry-run without images already succeeded locally:
@@ -61,7 +62,8 @@ Import summary: categories_created=10, products_created=213, products_inactive=8
 
 ## Execution steps after credentials are configured
 
-1. Apply migrations to Supabase using `DIRECT_DATABASE_URL` (or the GitHub Actions `migrate-production` workflow).
+1. Run `python manage.py audit_catalog` against the target database before adding constraints; fix any product with `fake_price <= price` (the migration fails loudly and lists offenders).
+2. Apply migrations to Supabase using `DIRECT_DATABASE_URL` (or the GitHub Actions `migrate-production` workflow). Migration `0004` changes `Product.category` to `PROTECT` and adds the `fake_price > price` constraint.
 2. Run `--dry-run` with images (`python manage.py import_catalog --dry-run --timeout 60`) to validate all source image URLs; use `--skip-images` first if doing a quick sanity check.
 3. Run the real import with production storage settings; capture logs (223 images expected at current source count).
 4. Verify:

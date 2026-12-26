@@ -42,6 +42,12 @@ def parse_timestamp(value: str | None) -> datetime | None:
     return parsed
 
 
+def validate_http_url(url: str, label: str = "URL") -> None:
+    parsed = urlparse(url)
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        raise SourceAPIError(f"Unsupported {label} scheme: {url!r}")
+
+
 def normalize_image_path(image_value: str | None, folder: str) -> str | None:
     if not image_value:
         return None
@@ -237,6 +243,7 @@ class Command(BaseCommand):
         return results
 
     def _download_image(self, image_url: str) -> bytes:
+        validate_http_url(image_url, label="image URL")
         request = Request(
             image_url,
             headers={"User-Agent": "los-varela-catalog-importer/1.0"},
@@ -336,6 +343,7 @@ class Command(BaseCommand):
             return None
 
     def _process_image(self, path: str, image_url: str) -> str:
+        validate_http_url(image_url, label="image URL")
         if not self.dry_run:
             try:
                 if default_storage.exists(path):
@@ -456,12 +464,16 @@ class Command(BaseCommand):
                 raise ValueError(f"category {category_id} was not imported")
 
             price = Decimal(str(data["price"]))
+            if price < 0:
+                raise ValueError("price must be non-negative")
             fake_price_value = data.get("fake_price")
             fake_price = (
                 Decimal(str(fake_price_value))
                 if fake_price_value is not None and fake_price_value != ""
                 else None
             )
+            if fake_price is not None and fake_price <= price:
+                raise ValueError("fake_price must be greater than price")
             image_value = data.get("image")
             image_path = normalize_image_path(image_value, "product_images")
             if not image_path or not image_value:
