@@ -180,6 +180,35 @@ class ProductAPITests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.json()["count"], 0)
 
+    def test_search_is_accent_and_case_insensitive(self):
+        Product.objects.create(
+            title="Plátano macho",
+            slug="platano-macho",
+            description="Plátano para freír",
+            price=Decimal("25.00"),
+            image="product_images/platano.jpg",
+            category=self.category_hogar,
+        )
+
+        for query in ("platano", "PLÁTANO", "Plátano"):
+            response = self.client.get("/products/", {"search": query})
+            self.assertEqual(response.status_code, status.HTTP_200_OK)
+            data = response.json()
+            self.assertEqual(data["count"], 1)
+            self.assertEqual(data["results"][0]["title"], "Plátano macho")
+
+        response = self.client.get("/products/", {"search": "lampara"})
+        self.assertEqual(
+            [product["title"] for product in response.json()["results"]],
+            ["Lámpara de mesa"],
+        )
+
+        response = self.client.get("/products/", {"search": "algodon"})
+        self.assertEqual(
+            [product["title"] for product in response.json()["results"]],
+            ["Camisa de algodón"],
+        )
+
     def test_order_by_price(self):
         ascending = self.client.get("/products/", {"ordering": "price"})
         self.assertEqual(ascending.status_code, status.HTTP_200_OK)

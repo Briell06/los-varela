@@ -53,6 +53,7 @@ import {
 } from "#/lib/api/admin";
 import type { Category, Product } from "#/lib/api/schemas";
 import { formatPrice } from "#/lib/format";
+import { normalizeSearchText } from "#/lib/search";
 import { cn } from "#/lib/utils";
 
 const adminRouteApi = getRouteApi("/admin");
@@ -116,7 +117,7 @@ export function AdminDashboard({ token }: AdminDashboardProps) {
 	const products = catalogQuery.data?.products ?? [];
 	const categories = catalogQuery.data?.categories ?? [];
 
-	const productFilter = productSearch.trim().toLocaleLowerCase("es-MX");
+	const productFilter = normalizeSearchText(productSearch.trim());
 	const filteredProducts = products
 		.filter((product) => {
 			if (productVisibility === "active" && !product.is_active) {
@@ -139,9 +140,7 @@ export function AdminDashboard({ token }: AdminDashboardProps) {
 				product.slug,
 				product.category,
 				product.description,
-			].some((value) =>
-				value.toLocaleLowerCase("es-MX").includes(productFilter),
-			);
+			].some((value) => normalizeSearchText(value).includes(productFilter));
 		})
 		.sort((left, right) => {
 			switch (productSort) {
@@ -170,10 +169,10 @@ export function AdminDashboard({ token }: AdminDashboardProps) {
 		setProductSort("default");
 	};
 
-	const categoryFilter = categorySearch.trim().toLocaleLowerCase("es-MX");
+	const categoryFilter = normalizeSearchText(categorySearch.trim());
 	const filteredCategories = categoryFilter
 		? categories.filter((category) =>
-				category.title.toLocaleLowerCase("es-MX").includes(categoryFilter),
+				normalizeSearchText(category.title).includes(categoryFilter),
 			)
 		: categories;
 

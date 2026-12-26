@@ -180,7 +180,7 @@ REST_FRAMEWORK = {
     "PAGE_SIZE": 12,
     "DEFAULT_FILTER_BACKENDS": [
         "django_filters.rest_framework.DjangoFilterBackend",
-        "rest_framework.filters.SearchFilter",
+        "api.filters.AccentInsensitiveSearchFilter",
         "rest_framework.filters.OrderingFilter",
     ],
 }

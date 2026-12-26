@@ -17,9 +17,9 @@ UI copy and domain labels are **Spanish (Mexico)** (`LANGUAGE_CODE = "es-mx"`). 
 - API (`backend/api/urls.py`, `views.py`, `serializer.py`):
   - Root-mounted DRF router: `/categories/` and `/products/`, plus `/admin/`.
   - `CategoryViewSet` lists active categories ordered by title (paginated globally with `PageNumberPagination`).
-  - `ProductViewSet` lists active products; supports `category`, `min_price`/`max_price`, `search`, `ordering` (`price`, `title`, `created_at`, `updated_at`), and pagination (`page`, 12 per page). Default ordering is `-updated_at`.
+  - `ProductViewSet` lists active products; supports `category`, `min_price`/`max_price`, accent-insensitive `search` (title, description, category title), `ordering` (`price`, `title`, `created_at`, `updated_at`), and pagination (`page`, 12 per page). Default ordering is `-updated_at`.
   - Current serializers: `ProductSerializer.category` is a read-only `StringRelatedField` (category title, not UUID) and `category_id` accepts/returns the category UUID; `CategorySerializer` exposes category fields only (no nested products). API decimals are returned as numbers (`COERCE_DECIMAL_TO_STRING = False`).
-  - DRF configured with `PageNumberPagination` (`PAGE_SIZE = 12`) and default filter backends `DjangoFilterBackend`, `SearchFilter`, `OrderingFilter`; `django-filter==26.2` is installed and documented in `backend/README.md`.
+  - DRF configured with `PageNumberPagination` (`PAGE_SIZE = 12`) and default filter backends `DjangoFilterBackend`, `AccentInsensitiveSearchFilter`, `OrderingFilter`; `django-filter==26.2` is installed and documented in `backend/README.md`.
   - No auth/permissions configured — public write access exists on the ModelViewSets. Restrict writes before exposing the storefront publicly.
 - Media is served in development from `backend/media/` (`category_images/`, `product_images/`); Pillow is required for `ImageField`.
 - CORS allows `http://localhost:3000` and `https://los-varela.vercel.app`; `ALLOWED_HOSTS` includes `losvarelaadmin.pythonanywhere.com`.

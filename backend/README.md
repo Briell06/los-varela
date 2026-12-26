@@ -54,7 +54,7 @@ All product list results are active-only by default (use `include_inactive=true`
 | --- | --- |
 | `category` | Category UUID exact match. |
 | `min_price` / `max_price` | Inclusive price range (`price >= min_price`, `price <= max_price`). Invalid numbers return HTTP 400. |
-| `search` | Case-insensitive search across product `title`, `description`, and category `title`. |
+| `search` | Case- and accent-insensitive search across product `title`, `description`, and category `title` (e.g. `platano` matches `plátano`; `ñ` is normalized to `n`). Uses a portable SQL expression that works on SQLite and MySQL. |
 | `ordering` | Comma-separated ordering fields; supports `price`, `title`, `created_at`, and `updated_at`, each optionally prefixed with `-`. Defaults to `-updated_at`. |
 | `page` | Page number for pagination (12 products per page). |
 | `include_inactive` | `true`/`1` includes inactive products (admin); category list supports the same parameter. |
