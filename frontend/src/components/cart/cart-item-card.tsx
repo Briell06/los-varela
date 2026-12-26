@@ -30,21 +30,21 @@ export function CartItemCard({
 
 	return (
 		<li
-			className="motion-card rounded-2xl border border-border/80 bg-card p-3 shadow-sm transition-shadow duration-300 hover:shadow-md"
+			className="motion-card rounded-2xl border border-border/80 bg-card p-3 shadow-sm transition-shadow duration-300 hover:shadow-md lg:p-4"
 			style={{ animationDelay: `${Math.min(index, 6) * 45}ms` }}
 		>
-			<div className="flex gap-3">
+			<div className="flex gap-3 lg:gap-4">
 				<Link
 					{...productLinkProps}
 					aria-label={`Ver ${item.title}`}
-					className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border/60 bg-muted p-1.5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+					className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border/60 bg-muted p-1.5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 lg:size-24"
 				>
 					{item.image ? (
 						<img
 							src={item.image}
 							alt={item.title}
-							width={160}
-							height={160}
+							width={192}
+							height={192}
 							loading="lazy"
 							decoding="async"
 							className="size-full object-contain"
@@ -57,13 +57,13 @@ export function CartItemCard({
 					)}
 				</Link>
 
-				<div className="flex min-w-0 flex-1 flex-col gap-1.5">
+				<div className="flex min-w-0 flex-1 flex-col gap-1.5 lg:gap-2">
 					<div className="flex items-start justify-between gap-2">
 						<Link
 							{...productLinkProps}
 							className="min-w-0 rounded-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
 						>
-							<h3 className="line-clamp-2 font-display text-base leading-tight font-semibold tracking-tight text-foreground hover:text-primary">
+							<h3 className="line-clamp-2 font-display text-base leading-tight font-semibold tracking-tight text-foreground hover:text-primary lg:text-lg">
 								{item.title}
 							</h3>
 						</Link>
@@ -79,9 +79,9 @@ export function CartItemCard({
 						</Button>
 					</div>
 
-					<p className="text-sm font-semibold text-primary">
+					<p className="text-sm font-semibold text-primary lg:text-base">
 						{formatPrice(item.price)}{" "}
-						<span className="text-xs font-normal text-muted-foreground">
+						<span className="text-xs font-normal text-muted-foreground lg:text-sm">
 							c/u
 						</span>
 					</p>
@@ -124,7 +124,7 @@ export function CartItemCard({
 							</Button>
 						</fieldset>
 
-						<span className="ml-auto shrink-0 text-sm font-bold text-foreground tabular-nums">
+						<span className="ml-auto shrink-0 text-sm font-bold text-foreground tabular-nums lg:text-base">
 							{formatPrice(lineTotal)}
 						</span>
 					</div>

@@ -1,5 +1,6 @@
+import type {} from "@redux-devtools/extension";
 import { create } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
+import { createJSONStorage, devtools, persist } from "zustand/middleware";
 
 export interface CartItem {
 	productId: string;
@@ -45,63 +46,91 @@ function isCartItem(value: unknown): value is CartItem {
 }
 
 export const useCartStore = create<CartState>()(
-	persist(
-		(set) => ({
-			items: [],
-			addItem: (item, quantity = 1) =>
-				set((state) => {
-					const existing = state.items.find(
-						(cartItem) => cartItem.productId === item.productId,
-					);
+	devtools(
+		persist(
+			(set) => ({
+				items: [],
+				addItem: (item, quantity = 1) =>
+					set(
+						(state) => {
+							const existing = state.items.find(
+								(cartItem) => cartItem.productId === item.productId,
+							);
 
-					if (existing) {
-						return {
-							items: state.items.map((cartItem) =>
-								cartItem.productId === item.productId
-									? { ...cartItem, quantity: cartItem.quantity + quantity }
-									: cartItem,
-							),
-						};
-					}
+							if (existing) {
+								return {
+									items: state.items.map((cartItem) =>
+										cartItem.productId === item.productId
+											? {
+													...cartItem,
+													quantity: cartItem.quantity + quantity,
+												}
+											: cartItem,
+									),
+								};
+							}
 
-					return { items: [...state.items, { ...item, quantity }] };
-				}),
-			removeItem: (productId) =>
-				set((state) => ({
-					items: state.items.filter((item) => item.productId !== productId),
-				})),
-			setQuantity: (productId, quantity) =>
-				set((state) => ({
-					items:
-						quantity <= 0
-							? state.items.filter((item) => item.productId !== productId)
-							: state.items.map((item) =>
-									item.productId === productId ? { ...item, quantity } : item,
-								),
-				})),
-			clearCart: () => set({ items: [] }),
-		}),
+							return { items: [...state.items, { ...item, quantity }] };
+						},
+						undefined,
+						"addItem",
+					),
+				removeItem: (productId) =>
+					set(
+						(state) => ({
+							items: state.items.filter((item) => item.productId !== productId),
+						}),
+						undefined,
+						"removeItem",
+					),
+				setQuantity: (productId, quantity) =>
+					set(
+						(state) => ({
+							items:
+								quantity <= 0
+									? state.items.filter((item) => item.productId !== productId)
+									: state.items.map((item) =>
+											item.productId === productId
+												? { ...item, quantity }
+												: item,
+										),
+						}),
+						undefined,
+						"setQuantity",
+					),
+				clearCart: () => set({ items: [] }, undefined, "clearCart"),
+			}),
+			{
+				name: CART_STORAGE_KEY,
+				version: CART_STORAGE_VERSION,
+				storage: createJSONStorage(() => localStorage),
+				partialize: (state): PersistedCartState => ({ items: state.items }),
+				migrate: (persistedState) => {
+					const state = persistedState as
+						| Partial<PersistedCartState>
+						| undefined;
+					return { items: Array.isArray(state?.items) ? state.items : [] };
+				},
+				merge: (persistedState, currentState) => {
+					const state = persistedState as
+						| Partial<PersistedCartState>
+						| undefined;
+					return {
+						...currentState,
+						items: Array.isArray(state?.items)
+							? state.items.filter(isCartItem).map((item) => ({
+									...item,
+									quantity: Math.floor(item.quantity),
+								}))
+							: [],
+					};
+				},
+			},
+		),
 		{
-			name: CART_STORAGE_KEY,
-			version: CART_STORAGE_VERSION,
-			storage: createJSONStorage(() => localStorage),
-			partialize: (state): PersistedCartState => ({ items: state.items }),
-			migrate: (persistedState) => {
-				const state = persistedState as Partial<PersistedCartState> | undefined;
-				return { items: Array.isArray(state?.items) ? state.items : [] };
-			},
-			merge: (persistedState, currentState) => {
-				const state = persistedState as Partial<PersistedCartState> | undefined;
-				return {
-					...currentState,
-					items: Array.isArray(state?.items)
-						? state.items.filter(isCartItem).map((item) => ({
-								...item,
-								quantity: Math.floor(item.quantity),
-							}))
-						: [],
-				};
-			},
+			name: "Los Varela",
+			store: "cart",
+			enabled: import.meta.env.DEV,
 		},
 	),
 );

@@ -6,6 +6,7 @@ import { MobileBottomNav } from "#/components/mobile-bottom-nav";
 import { SiteFooter } from "#/components/site-footer";
 import { SiteHeader } from "#/components/site-header";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
+import ZustandDevtools from "../integrations/zustand/devtools";
 
 export function RootDocument({ children }: { children: React.ReactNode }) {
   return (
@@ -43,6 +44,7 @@ export function RootDocument({ children }: { children: React.ReactNode }) {
               render: <TanStackRouterDevtoolsPanel />,
             },
             TanStackQueryDevtools,
+            ZustandDevtools,
           ]}
         />
         <Scripts />

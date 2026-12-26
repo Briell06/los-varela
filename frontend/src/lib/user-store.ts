@@ -1,5 +1,6 @@
+import type {} from "@redux-devtools/extension";
 import { create } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
+import { createJSONStorage, devtools, persist } from "zustand/middleware";
 import {
 	type DeliveryLocation,
 	getDeliveryLocation,
@@ -31,57 +32,75 @@ const EMPTY_USER_INFO: UserInfo = {
 };
 
 export const useUserStore = create<UserStoreState>()(
-	persist(
-		(set) => ({
-			...EMPTY_USER_INFO,
-			saveUserInfo: (info) =>
-				set({
-					receiverName: info.receiverName.trim(),
-					senderPhone:
-						parsePhoneToE164(info.senderPhone, "US") ?? info.senderPhone,
-					receiverPhone:
-						parsePhoneToE164(info.receiverPhone, "CU") ?? info.receiverPhone,
-					addressId: getDeliveryLocation(info.addressId)?.id ?? "",
-				}),
-			setAddressId: (addressId) =>
-				set({
-					addressId: getDeliveryLocation(addressId)?.id ?? "",
-				}),
-		}),
-		{
-			name: USER_STORAGE_KEY,
-			version: USER_STORAGE_VERSION,
-			storage: createJSONStorage(() => localStorage),
-			partialize: (state): PersistedUserState => ({
-				receiverName: state.receiverName,
-				senderPhone: state.senderPhone,
-				receiverPhone: state.receiverPhone,
-				addressId: state.addressId,
+	devtools(
+		persist(
+			(set) => ({
+				...EMPTY_USER_INFO,
+				saveUserInfo: (info) =>
+					set(
+						{
+							receiverName: info.receiverName.trim(),
+							senderPhone:
+								parsePhoneToE164(info.senderPhone, "US") ?? info.senderPhone,
+							receiverPhone:
+								parsePhoneToE164(info.receiverPhone, "CU") ??
+								info.receiverPhone,
+							addressId: getDeliveryLocation(info.addressId)?.id ?? "",
+						},
+						undefined,
+						"saveUserInfo",
+					),
+				setAddressId: (addressId) =>
+					set(
+						{
+							addressId: getDeliveryLocation(addressId)?.id ?? "",
+						},
+						undefined,
+						"setAddressId",
+					),
 			}),
-			merge: (persistedState, currentState) => {
-				const state = persistedState as Partial<PersistedUserState> | undefined;
+			{
+				name: USER_STORAGE_KEY,
+				version: USER_STORAGE_VERSION,
+				storage: createJSONStorage(() => localStorage),
+				partialize: (state): PersistedUserState => ({
+					receiverName: state.receiverName,
+					senderPhone: state.senderPhone,
+					receiverPhone: state.receiverPhone,
+					addressId: state.addressId,
+				}),
+				merge: (persistedState, currentState) => {
+					const state = persistedState as
+						| Partial<PersistedUserState>
+						| undefined;
 
-				return {
-					...currentState,
-					receiverName:
-						typeof state?.receiverName === "string"
-							? state.receiverName.trim()
-							: "",
-					senderPhone:
-						typeof state?.senderPhone === "string"
-							? (parsePhoneToE164(state.senderPhone, "US") ?? "")
-							: "",
-					receiverPhone:
-						typeof state?.receiverPhone === "string"
-							? (parsePhoneToE164(state.receiverPhone, "CU") ?? "")
-							: "",
-					addressId:
-						typeof state?.addressId === "string" &&
-						getDeliveryLocation(state.addressId)
-							? state.addressId
-							: "",
-				};
+					return {
+						...currentState,
+						receiverName:
+							typeof state?.receiverName === "string"
+								? state.receiverName.trim()
+								: "",
+						senderPhone:
+							typeof state?.senderPhone === "string"
+								? (parsePhoneToE164(state.senderPhone, "US") ?? "")
+								: "",
+						receiverPhone:
+							typeof state?.receiverPhone === "string"
+								? (parsePhoneToE164(state.receiverPhone, "CU") ?? "")
+								: "",
+						addressId:
+							typeof state?.addressId === "string" &&
+							getDeliveryLocation(state.addressId)
+								? state.addressId
+								: "",
+					};
+				},
 			},
+		),
+		{
+			name: "Los Varela",
+			store: "user",
+			enabled: import.meta.env.DEV,
 		},
 	),
 );

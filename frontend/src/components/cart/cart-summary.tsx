@@ -73,18 +73,18 @@ export function CartSummary({
 			className="motion-soft"
 			style={{ animationDelay: "140ms" }}
 		>
-			<Card className="gap-4 border-border/80 bg-card/85 py-4 shadow-sm backdrop-blur-sm">
-				<CardHeader className="px-4">
+			<Card className="gap-4 border-border/80 bg-card py-4 shadow-sm lg:gap-5 lg:rounded-[1.75rem] lg:py-5">
+				<CardHeader className="px-4 lg:px-5">
 					<h2
 						id="cart-summary-heading"
-						className="font-display text-xl font-semibold tracking-tight"
+						className="font-display text-xl font-semibold tracking-tight lg:text-2xl"
 					>
 						Resumen
 					</h2>
 				</CardHeader>
 
-				<CardContent className="flex flex-col gap-3 px-4">
-					<dl className="flex flex-col gap-2 text-sm">
+				<CardContent className="flex flex-col gap-3 px-4 lg:gap-4 lg:px-5">
+					<dl className="flex flex-col gap-2 text-sm lg:text-base">
 						<div className="flex items-center justify-between gap-3">
 							<dt className="text-muted-foreground">
 								Artículos ({totalItems})
@@ -111,10 +111,10 @@ export function CartSummary({
 					<Separator />
 
 					<div className="flex items-end justify-between gap-3">
-						<span className="text-base font-semibold text-foreground">
+						<span className="text-base font-semibold text-foreground lg:text-lg">
 							Total
 						</span>
-						<span className="font-display text-2xl font-semibold tracking-tight text-primary tabular-nums">
+						<span className="font-display text-2xl font-semibold tracking-tight text-primary tabular-nums lg:text-3xl">
 							{formatPrice(total)}
 						</span>
 					</div>
@@ -168,7 +168,7 @@ export function CartSummary({
 					</div>
 				</CardContent>
 
-				<CardFooter className="flex flex-col items-stretch gap-2 px-4 sm:flex-row sm:items-center sm:justify-between">
+				<CardFooter className="flex flex-col items-stretch gap-2 px-4 sm:flex-row sm:items-center sm:justify-between lg:px-5">
 					<Button
 						asChild
 						variant="ghost"

@@ -34,13 +34,13 @@ export function CartPage() {
 	const shippingLocation = useUserStore(selectShippingLocation);
 
 	return (
-		<div className="page-enter flex flex-col gap-5">
-			<header className="motion-soft flex items-end justify-between gap-3">
+		<div className="page-enter flex flex-col gap-5 lg:gap-7">
+			<header className="motion-soft flex items-end justify-between gap-3 lg:items-center lg:gap-4">
 				<div className="flex flex-col gap-1">
-					<h1 className="font-display text-3xl font-semibold tracking-tight">
+					<h1 className="font-display text-3xl font-semibold tracking-tight lg:text-5xl lg:leading-[1.05]">
 						Carrito
 					</h1>
-					<p className="text-sm text-muted-foreground">
+					<p className="text-sm text-muted-foreground lg:text-base">
 						{items.length === 0
 							? "Aún no tienes productos en tu carrito."
 							: "Revisa tu selección antes de continuar."}
@@ -49,7 +49,7 @@ export function CartPage() {
 				{totalItems > 0 ? (
 					<Badge
 						variant="secondary"
-						className="mb-0.5 shrink-0 rounded-full px-2.5 py-1 text-xs"
+						className="mb-0.5 shrink-0 rounded-full px-2.5 py-1 text-xs lg:mb-0 lg:h-8 lg:px-3.5 lg:text-sm"
 					>
 						{totalItems} {totalItems === 1 ? "artículo" : "artículos"}
 					</Badge>
@@ -57,7 +57,7 @@ export function CartPage() {
 			</header>
 
 			{items.length === 0 ? (
-				<Empty className="motion-soft rounded-2xl border border-dashed border-border bg-card">
+				<Empty className="motion-soft mx-auto w-full max-w-2xl rounded-2xl border border-dashed border-border bg-card lg:rounded-[2rem] lg:py-16">
 					<EmptyHeader>
 						<EmptyMedia variant="icon">
 							<ShoppingCart aria-hidden="true" />
@@ -79,43 +79,50 @@ export function CartPage() {
 					</EmptyContent>
 				</Empty>
 			) : (
-				<>
-					<section
-						aria-labelledby="cart-items-heading"
-						className="flex flex-col gap-3"
-					>
-						<h2 id="cart-items-heading" className="sr-only">
-							Productos en tu carrito
-						</h2>
-						<ul className="flex flex-col gap-3">
-							{items.map((item, index) => (
-								<CartItemCard
-									key={item.productId}
-									item={item}
-									index={index}
-									onRemove={removeItem}
-									onQuantityChange={setQuantity}
-								/>
-							))}
-						</ul>
-					</section>
+				<div className="grid gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-start lg:gap-8 xl:gap-10">
+					<div className="flex min-w-0 flex-col gap-5 lg:gap-6">
+						<section
+							aria-labelledby="cart-items-heading"
+							className="flex flex-col gap-3 lg:gap-4"
+						>
+							<h2
+								id="cart-items-heading"
+								className="sr-only lg:not-sr-only lg:font-display lg:text-2xl lg:font-semibold lg:tracking-tight"
+							>
+								Productos en tu carrito
+							</h2>
+							<ul className="flex flex-col gap-3 lg:gap-4">
+								{items.map((item, index) => (
+									<CartItemCard
+										key={item.productId}
+										item={item}
+										index={index}
+										onRemove={removeItem}
+										onQuantityChange={setQuantity}
+									/>
+								))}
+							</ul>
+						</section>
 
-					<DeliveryInfoForm />
+						<DeliveryInfoForm />
+					</div>
 
-					<CartSummary
-						items={items}
-						userInfo={{
-							receiverName,
-							senderPhone,
-							receiverPhone,
-							addressId,
-						}}
-						totalItems={totalItems}
-						subtotal={subtotal}
-						shippingLocation={shippingLocation}
-						onClearCart={clearCart}
-					/>
-				</>
+					<div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+						<CartSummary
+							items={items}
+							userInfo={{
+								receiverName,
+								senderPhone,
+								receiverPhone,
+								addressId,
+							}}
+							totalItems={totalItems}
+							subtotal={subtotal}
+							shippingLocation={shippingLocation}
+							onClearCart={clearCart}
+						/>
+					</div>
+				</div>
 			)}
 		</div>
 	);

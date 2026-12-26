@@ -192,8 +192,8 @@ export function DeliveryInfoForm() {
 			className="motion-soft"
 			style={{ animationDelay: "80ms" }}
 		>
-			<Card className="gap-0 overflow-hidden rounded-3xl border-border/80 bg-card/85 py-0 shadow-sm backdrop-blur-sm">
-				<CardHeader className="border-b border-border/70 bg-secondary/35 px-4 py-4">
+			<Card className="gap-0 overflow-hidden rounded-3xl border-border/80 bg-card py-0 shadow-sm">
+				<CardHeader className="border-b border-border/70 bg-secondary/35 px-4 py-4 lg:px-6 lg:py-5">
 					<div className="flex items-start gap-3">
 						<span
 							aria-hidden="true"
@@ -204,7 +204,7 @@ export function DeliveryInfoForm() {
 						<div className="flex min-w-0 flex-col gap-1">
 							<h2
 								id="delivery-info-heading"
-								className="font-display text-xl font-semibold tracking-tight"
+								className="font-display text-xl font-semibold tracking-tight lg:text-2xl"
 							>
 								Datos de entrega
 							</h2>
@@ -216,7 +216,7 @@ export function DeliveryInfoForm() {
 					</div>
 				</CardHeader>
 
-				<CardContent className="px-4 py-5">
+				<CardContent className="px-4 py-5 lg:px-6 lg:py-6">
 					<form
 						ref={formRef}
 						noValidate
