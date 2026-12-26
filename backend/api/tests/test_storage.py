@@ -2,14 +2,22 @@ from io import BytesIO
 from unittest.mock import patch
 from urllib.error import HTTPError, URLError
 
+from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from django.http import Http404
 from django.test import RequestFactory, SimpleTestCase, override_settings
 from PIL import Image
 
-from api.media import media_proxy
+from api.image_utils import (
+    max_image_upload_bytes,
+    sniff_image_content_type,
+    validate_image_bytes,
+    validate_image_file,
+)
+from api.media import PrefixedStream, media_proxy
 from api.utils import include_inactive_requested, parse_bool
 from config.storage import (
+    SupabaseObjectFile,
     SupabaseS3Storage,
     SupabaseStorage,
     SupabaseStorageError,
@@ -58,20 +66,51 @@ class SupabaseStorageTests(SimpleTestCase):
     def test_empty_name_returns_empty_string(self):
         self.assertEqual(self._storage().url(""), "")
 
+    @override_settings(MAX_IMAGE_UPLOAD_BYTES=4)
+    @patch("config.storage.S3Storage.save")
+    def test_s3_save_rejects_oversized_content(self, mock_base_save):
+        content = ContentFile(b"12345", name="big.jpg")
+
+        with self.assertRaises(SupabaseStorageError):
+            self._storage().save("product_images/big.jpg", content)
+
+        mock_base_save.assert_not_called()
+
+    @override_settings(MAX_IMAGE_UPLOAD_BYTES=10)
+    @patch("config.storage.S3Storage.save", return_value="product_images/ok.jpg")
+    def test_s3_save_allows_content_within_limit(self, mock_base_save):
+        content = ContentFile(b"1234", name="ok.jpg")
+
+        saved = self._storage().save("product_images/ok.jpg", content)
+
+        self.assertEqual(saved, "product_images/ok.jpg")
+        mock_base_save.assert_called_once()
+
 
 class FakeResponse:
     def __init__(self, body=b"", headers=None):
         self.body = body
         self.headers = headers or {}
+        self.closed = False
 
     def __enter__(self):
         return self
 
     def __exit__(self, exc_type, exc, traceback):
+        self.close()
         return False
 
-    def read(self):
-        return self.body
+    def read(self, size=-1):
+        if size is None or size < 0:
+            chunk = self.body
+            self.body = b""
+            return chunk
+        chunk = self.body[:size]
+        self.body = self.body[size:]
+        return chunk
+
+    def close(self):
+        self.closed = True
 
 
 class SupabaseRestStorageTests(SimpleTestCase):
@@ -159,11 +198,28 @@ class SupabaseRestStorageTests(SimpleTestCase):
 
     @patch("config.storage.urlopen")
     def test_open_reads_object(self, mock_urlopen):
-        mock_urlopen.return_value = FakeResponse(body=b"file-body")
+        response = FakeResponse(body=b"file-body", headers={"Content-Length": "9"})
+        mock_urlopen.return_value = response
 
         opened = self._storage().open("category_images/ropa.jpg", "rb")
 
-        self.assertEqual(opened.read(), b"file-body")
+        self.assertIsInstance(opened, SupabaseObjectFile)
+        self.assertEqual(opened.size, 9)
+        self.assertEqual(opened.read(4), b"file")
+        self.assertEqual(opened.read(), b"-body")
+        opened.close()
+        self.assertTrue(response.closed)
+
+    @override_settings(MAX_IMAGE_UPLOAD_BYTES=4)
+    @patch("config.storage.urlopen")
+    def test_save_rejects_oversized_content(self, mock_urlopen):
+        with self.assertRaises(SupabaseStorageError):
+            self._storage().save(
+                "product_images/big.jpg",
+                ContentFile(b"12345", name="big.jpg"),
+            )
+
+        mock_urlopen.assert_not_called()
 
     @patch("config.storage.urlopen")
     def test_save_detects_actual_image_content_type(self, mock_urlopen):
@@ -193,6 +249,11 @@ class MediaProxyTests(SimpleTestCase):
         Image.new("RGB", (2, 2), "white").save(buffer, format="JPEG")
         return buffer.getvalue()
 
+    def _png(self):
+        buffer = BytesIO()
+        Image.new("RGB", (2, 2), "white").save(buffer, format="PNG")
+        return buffer.getvalue()
+
     @patch("api.media.default_storage.open")
     def test_proxy_returns_image_with_detected_type(self, mock_open):
         mock_open.return_value = BytesIO(self._jpeg())
@@ -207,6 +268,53 @@ class MediaProxyTests(SimpleTestCase):
         )
 
     @patch("api.media.default_storage.open")
+    def test_proxy_streams_unseekable_storage_without_buffering(self, mock_open):
+        data = self._png() + b"x" * 20_000
+
+        class TrackingStream:
+            name = "product_images/foto.png"
+            size = len(data)
+
+            def __init__(self):
+                self._buffer = BytesIO(data)
+                self.read_sizes = []
+                self.closed = False
+
+            def read(self, size=-1):
+                self.read_sizes.append(size)
+                return self._buffer.read(size)
+
+            def close(self):
+                self.closed = True
+                self._buffer.close()
+
+        stream = TrackingStream()
+        mock_open.return_value = stream
+        request = RequestFactory().get("/media/product_images/foto.png")
+
+        response = media_proxy(request, "product_images/foto.png")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "image/png")
+        self.assertEqual(response["Content-Length"], str(len(data)))
+        self.assertEqual(stream.read_sizes, [64])
+
+        body = b"".join(response.streaming_content)
+        self.assertEqual(body, data)
+        self.assertTrue(all(0 < size <= 4096 for size in stream.read_sizes[1:]))
+        response.close()
+        self.assertTrue(stream.closed)
+
+    @patch("api.media.default_storage.open")
+    def test_proxy_supports_head_requests(self, mock_open):
+        mock_open.return_value = BytesIO(self._jpeg())
+        request = RequestFactory().head("/media/product_images/mislabeled.png")
+
+        response = media_proxy(request, "product_images/mislabeled.png")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "image/jpeg")
+
+    @patch("api.media.default_storage.open")
     def test_proxy_returns_404_for_missing_file(self, mock_open):
         mock_open.side_effect = FileNotFoundError("missing")
         request = RequestFactory().get("/media/product_images/missing.jpg")
@@ -214,9 +322,101 @@ class MediaProxyTests(SimpleTestCase):
         with self.assertRaises(Http404):
             media_proxy(request, "product_images/missing.jpg")
 
+    @patch("api.media.default_storage.open")
+    def test_proxy_returns_404_when_reading_fails(self, mock_open):
+        class BrokenStream:
+            name = "product_images/broken.jpg"
+
+            def read(self, size=-1):
+                raise OSError("broken")
+
+            def close(self):
+                pass
+
+        mock_open.return_value = BrokenStream()
+        request = RequestFactory().get("/media/product_images/broken.jpg")
+
+        with self.assertRaises(Http404):
+            media_proxy(request, "product_images/broken.jpg")
+
     def test_proxy_rejects_disallowed_paths(self):
         request = RequestFactory().get("/media/other/secret.jpg")
 
         for path in ("other/secret.jpg", "product_images/../secret.jpg", ""):
             with self.assertRaises(Http404):
                 media_proxy(request, path)
+
+
+class PrefixedStreamTests(SimpleTestCase):
+    def test_replays_prefix_then_streams_remaining_bytes(self):
+        stream = PrefixedStream(b"abc", BytesIO(b"defgh"))
+        stream.size = 8
+
+        self.assertEqual(stream.read(2), b"ab")
+        self.assertEqual(stream.read(3), b"cde")
+        self.assertEqual(stream.read(), b"fgh")
+
+    def test_read_returns_empty_for_zero_size(self):
+        stream = PrefixedStream(b"abc", BytesIO(b"def"))
+
+        self.assertEqual(stream.read(0), b"")
+
+
+class ImageUtilsTests(SimpleTestCase):
+    def _image_bytes(self, image_format):
+        buffer = BytesIO()
+        Image.new("RGB", (2, 2), "white").save(buffer, format=image_format)
+        return buffer.getvalue()
+
+    def test_sniff_detects_supported_headers(self):
+        self.assertEqual(sniff_image_content_type(b"\xff\xd8\xff\xe0"), "image/jpeg")
+        self.assertEqual(
+            sniff_image_content_type(b"\x89PNG\r\n\x1a\nrest"), "image/png"
+        )
+        self.assertEqual(sniff_image_content_type(b"GIF89a..."), "image/gif")
+        self.assertEqual(
+            sniff_image_content_type(b"RIFF\x00\x00\x00\x00WEBPVP8 "), "image/webp"
+        )
+        self.assertEqual(
+            sniff_image_content_type(b"\x00\x00\x00\x1cftypavif"), "image/avif"
+        )
+        self.assertIsNone(sniff_image_content_type(b"not-an-image"))
+
+    def test_validate_accepts_supported_formats(self):
+        for image_format in ("PNG", "JPEG", "WEBP", "GIF"):
+            with self.subTest(image_format=image_format):
+                data = self._image_bytes(image_format)
+                content_type = validate_image_bytes(data)
+                self.assertTrue(content_type.startswith("image/"))
+
+    def test_validate_rejects_unsupported_format(self):
+        data = self._image_bytes("BMP")
+
+        with self.assertRaisesMessage(
+            ValidationError, "Formato de imagen no permitido"
+        ):
+            validate_image_bytes(data)
+
+    def test_validate_rejects_invalid_bytes(self):
+        with self.assertRaisesMessage(ValidationError, "no es una imagen válida"):
+            validate_image_bytes(b"not-an-image")
+
+    def test_validate_rejects_oversized_data(self):
+        data = self._image_bytes("PNG")
+
+        with self.assertRaisesMessage(ValidationError, "tamaño máximo"):
+            validate_image_bytes(data, max_bytes=len(data) - 1)
+
+    def test_validate_file_resets_pointer(self):
+        data = self._image_bytes("PNG")
+        stream = BytesIO(data)
+        stream.seek(10)
+
+        validate_image_file(stream)
+
+        self.assertEqual(stream.tell(), 0)
+
+    def test_max_upload_bytes_setting(self):
+        self.assertEqual(max_image_upload_bytes(), 4 * 1024 * 1024)
+        with override_settings(MAX_IMAGE_UPLOAD_BYTES=123):
+            self.assertEqual(max_image_upload_bytes(), 123)

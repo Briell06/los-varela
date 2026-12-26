@@ -1,7 +1,7 @@
 import json
 import shutil
 import tempfile
-from io import StringIO
+from io import BytesIO, StringIO
 from unittest.mock import patch
 from uuid import uuid4
 
@@ -9,12 +9,15 @@ from django.core.files.storage import default_storage
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
+from PIL import Image
 
 from api.models import Category, Product
 
 SOURCE_URL = "https://source.example"
 API_KEY = "test-api-key"
-TINY_PNG = b"\x89PNG\r\n\x1a\nfake-image-content"
+_buffer = BytesIO()
+Image.new("RGB", (1, 1), "white").save(_buffer, format="PNG")
+TINY_PNG = _buffer.getvalue()
 
 
 class FakeHeaders:
@@ -266,3 +269,100 @@ class ImportCatalogCommandTests(CommandTestCase):
                 source_url="file:///tmp/catalog",
                 stdout=StringIO(),
             )
+
+
+class AuditCatalogCommandTests(CommandTestCase):
+    def _create_catalog(self):
+        category = Category.objects.create(
+            title="Ropa", image="category_images/ropa.jpg"
+        )
+        Product.objects.create(
+            title="Camisa",
+            slug="camisa",
+            description="Camisa de prueba",
+            price="100.00",
+            fake_price="150.00",
+            image="product_images/camisa.jpg",
+            category=category,
+        )
+        Product.objects.create(
+            title="Pantalón",
+            slug="pantalon",
+            description="Pantalón de prueba",
+            price="200.00",
+            image="product_images/pantalon.jpg",
+            category=category,
+        )
+
+    def test_audit_passes_for_clean_catalog(self):
+        self._create_catalog()
+        stdout = StringIO()
+
+        call_command("audit_catalog", stdout=stdout, stderr=StringIO())
+
+        output = stdout.getvalue()
+        self.assertIn("Catalog audit passed.", output)
+        self.assertNotIn("WARNING:", output)
+
+    def test_audit_fails_on_fake_price_not_greater_than_price(self):
+        category = Category.objects.create(
+            title="Ropa", image="category_images/ropa.jpg"
+        )
+        equal_price = Product.objects.create(
+            title="Camisa",
+            slug="camisa",
+            description="Camisa de prueba",
+            price="100.00",
+            fake_price="100.00",
+            image="product_images/camisa.jpg",
+            category=category,
+        )
+        lower_price = Product.objects.create(
+            title="Pantalón",
+            slug="pantalon",
+            description="Pantalón de prueba",
+            price="200.00",
+            fake_price="50.00",
+            image="product_images/pantalon.jpg",
+            category=category,
+            is_active=False,
+        )
+        stdout = StringIO()
+        stderr = StringIO()
+
+        with self.assertRaises(CommandError) as ctx:
+            call_command("audit_catalog", stdout=stdout, stderr=stderr)
+
+        self.assertIn("blocking issue", str(ctx.exception))
+
+        errors = stderr.getvalue()
+        self.assertIn(str(equal_price.id), errors)
+        self.assertIn(str(lower_price.id), errors)
+        self.assertIn("fake_price", errors)
+
+    def test_audit_reports_warnings_without_failing(self):
+        category = Category.objects.create(
+            title="Ropa", image="category_images/ropa.jpg"
+        )
+        Category.objects.create(title="ropa", image="other/ropa.jpg")
+        Category.objects.create(title="Sin imagen", image="")
+        Product.objects.create(
+            title="Camisa",
+            slug="camisa",
+            description="Camisa de prueba",
+            price="100.00",
+            image="product_images/../secret.jpg",
+            category=category,
+        )
+        stdout = StringIO()
+        stderr = StringIO()
+
+        call_command("audit_catalog", stdout=stdout, stderr=stderr)
+
+        output = stdout.getvalue()
+        self.assertIn("duplicate category title", output)
+        self.assertIn("other/ropa.jpg", output)
+        self.assertIn("image path is empty", output)
+        self.assertIn("../secret.jpg", output)
+        self.assertIn("passed with", output)
+        self.assertEqual(stderr.getvalue(), "")

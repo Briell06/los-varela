@@ -11,16 +11,17 @@ from urllib.parse import unquote, urlencode, urljoin, urlparse
 from urllib.request import Request, urlopen
 from uuid import UUID
 
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.core.management.base import BaseCommand, CommandError
 from django.db import IntegrityError, transaction
 from django.utils.dateparse import parse_datetime
 
+from api.image_utils import max_image_upload_bytes, validate_image_bytes
 from api.models import Category, Product
 
 DEFAULT_SOURCE_URL = "https://losvarelaadmin.pythonanywhere.com"
-MAX_IMAGE_BYTES = 10 * 1024 * 1024
 SOURCE_INDEX_ERRORS = {400, 403, 404}
 
 
@@ -240,9 +241,10 @@ class Command(BaseCommand):
             image_url,
             headers={"User-Agent": "los-varela-catalog-importer/1.0"},
         )
+        max_bytes = max_image_upload_bytes()
         try:
             with urlopen(request, timeout=self.timeout) as response:
-                data = response.read(MAX_IMAGE_BYTES + 1)
+                data = response.read(max_bytes + 1)
         except HTTPError as exc:
             raise SourceAPIError(
                 f"GET {image_url} returned HTTP {exc.code}", status=exc.code
@@ -255,8 +257,16 @@ class Command(BaseCommand):
             raise SourceAPIError(f"Timeout downloading {image_url}") from exc
         if not data:
             raise SourceAPIError(f"Empty image response from {image_url}")
-        if len(data) > MAX_IMAGE_BYTES:
-            raise SourceAPIError(f"Image exceeds {MAX_IMAGE_BYTES} bytes: {image_url}")
+        if len(data) > max_bytes:
+            raise SourceAPIError(
+                f"Image exceeds the maximum upload size of {max_bytes} bytes: "
+                f"{image_url}"
+            )
+        try:
+            validate_image_bytes(data, max_bytes=max_bytes)
+        except DjangoValidationError as exc:
+            message = " ".join(exc.messages)
+            raise SourceAPIError(f"Invalid image {image_url}: {message}") from exc
         return data
 
     def _prepare_images(self, categories: list[dict], products: list[dict]) -> None:

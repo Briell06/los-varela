@@ -2,33 +2,59 @@
 
 import mimetypes
 import posixpath
-from io import BytesIO
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode, urljoin
 from urllib.request import Request, urlopen
 
 from django.conf import settings
-from django.core.files.base import ContentFile
 from django.core.files.storage import Storage
-from PIL import Image
 from storages.backends.s3 import S3Storage
 
+from api.image_utils import detect_image_content_type, max_image_upload_bytes
+
 SUPABASE_TIMEOUT_SECONDS = 30
-IMAGE_CONTENT_TYPES = {
-    "AVIF": "image/avif",
-    "GIF": "image/gif",
-    "JPEG": "image/jpeg",
-    "PNG": "image/png",
-    "WEBP": "image/webp",
-}
 
 
-def detect_image_content_type(data: bytes) -> str | None:
-    try:
-        with Image.open(BytesIO(data)) as image:
-            return IMAGE_CONTENT_TYPES.get(image.format or "")
-    except Exception:
-        return None
+class SupabaseStorageError(OSError):
+    """Raised when a Supabase Storage API operation fails."""
+
+
+def read_bounded_content(content, max_bytes: int) -> bytes:
+    """Read uploaded content up to max_bytes, raising when the limit is exceeded."""
+    if isinstance(content, (bytes, bytearray, memoryview)):
+        data = bytes(content)
+        if len(data) > max_bytes:
+            raise SupabaseStorageError(
+                f"File exceeds the maximum upload size of {max_bytes} bytes."
+            )
+        return data
+
+    if hasattr(content, "chunks"):
+        iterator = content.chunks()
+    elif hasattr(content, "read"):
+
+        def iterator():
+            while chunk := content.read(64 * 1024):
+                yield chunk
+
+    else:
+        data = bytes(content)
+        if len(data) > max_bytes:
+            raise SupabaseStorageError(
+                f"File exceeds the maximum upload size of {max_bytes} bytes."
+            )
+        return data
+
+    chunks: list[bytes] = []
+    total = 0
+    for chunk in iterator:
+        total += len(chunk)
+        if total > max_bytes:
+            raise SupabaseStorageError(
+                f"File exceeds the maximum upload size of {max_bytes} bytes."
+            )
+        chunks.append(chunk)
+    return b"".join(chunks)
 
 
 class SupabaseS3Storage(S3Storage):
@@ -42,9 +68,48 @@ class SupabaseS3Storage(S3Storage):
             return super().url(name, parameters, expire, http_method)
         return urljoin(base_url, quote(str(name).lstrip("/"), safe="/"))
 
+    def save(self, name, content, max_length=None):
+        size = getattr(content, "size", None)
+        if isinstance(size, int) and size > max_image_upload_bytes():
+            raise SupabaseStorageError(
+                f"File exceeds the maximum upload size of "
+                f"{max_image_upload_bytes()} bytes: {name!r}"
+            )
+        return super().save(name, content, max_length=max_length)
 
-class SupabaseStorageError(OSError):
-    """Raised when a Supabase Storage API operation fails."""
+
+class SupabaseObjectFile:
+    """Streaming file-like wrapper around a Supabase Storage HTTP response."""
+
+    def __init__(self, response, name, size=None):
+        self._response = response
+        self.name = name
+        self._closed = False
+        if size is not None:
+            self.size = size
+
+    def read(self, size=-1):
+        try:
+            if size is None or size < 0:
+                return self._response.read()
+            return self._response.read(size)
+        except Exception as exc:
+            raise SupabaseStorageError(f"Error reading {self.name!r}: {exc}") from exc
+
+    def close(self):
+        if self._closed:
+            return
+        self._closed = True
+        close = getattr(self._response, "close", None)
+        if callable(close):
+            close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, traceback):
+        self.close()
+        return False
 
 
 class SupabaseStorage(Storage):
@@ -140,12 +205,7 @@ class SupabaseStorage(Storage):
 
     def save(self, name, content, max_length=None):
         name = self._clean_name(name)
-        if hasattr(content, "chunks"):
-            data = b"".join(content.chunks())
-        elif hasattr(content, "read"):
-            data = content.read()
-        else:
-            data = bytes(content)
+        data = read_bounded_content(content, max_image_upload_bytes())
 
         content_type = (
             detect_image_content_type(data)
@@ -217,8 +277,7 @@ class SupabaseStorage(Storage):
             raise ValueError("SupabaseStorage only supports binary read mode.")
         request = self._object_request(name, "GET")
         try:
-            with urlopen(request, timeout=self.timeout) as response:
-                data = response.read()
+            response = urlopen(request, timeout=self.timeout)
         except HTTPError as exc:
             if self._is_missing_error(exc):
                 raise FileNotFoundError(name) from exc
@@ -229,7 +288,17 @@ class SupabaseStorage(Storage):
             raise SupabaseStorageError(
                 f"Supabase Storage connection error: {exc.reason}"
             ) from exc
-        return ContentFile(data, name=name)
+
+        size = None
+        headers = getattr(response, "headers", None)
+        if headers is not None and hasattr(headers, "get"):
+            length = headers.get("Content-Length")
+            if length is not None:
+                try:
+                    size = int(length)
+                except TypeError, ValueError:
+                    size = None
+        return SupabaseObjectFile(response, name=name, size=size)
 
     def get_available_name(self, name, max_length=None):
         return self._clean_name(name)

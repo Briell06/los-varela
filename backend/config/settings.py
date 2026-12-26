@@ -217,6 +217,10 @@ STATIC_ROOT = BASE_DIR / "static"
 # Production uses Supabase Storage (S3-compatible or REST with service role).
 # Local development uses the filesystem under DATA_DIR/media.
 
+MAX_IMAGE_UPLOAD_BYTES = int(
+    os.environ.get("MAX_IMAGE_UPLOAD_BYTES", str(4 * 1024 * 1024))
+)
+
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
 SUPABASE_STORAGE_BUCKET = os.environ.get("SUPABASE_STORAGE_BUCKET", "").strip()
 SUPABASE_SERVICE_ROLE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip()

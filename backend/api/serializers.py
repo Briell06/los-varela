@@ -1,10 +1,17 @@
 from rest_framework import serializers
 from rest_framework.relations import StringRelatedField
 
+from api.image_utils import validate_image_file
 from api.models import Category, Product
 
 
-class ProductSerializer(serializers.ModelSerializer):
+class ImageValidationMixin:
+    def validate_image(self, value):
+        validate_image_file(value)
+        return value
+
+
+class ProductSerializer(ImageValidationMixin, serializers.ModelSerializer):
     category = StringRelatedField(read_only=True)
     category_id = serializers.PrimaryKeyRelatedField(
         source="category",
@@ -30,7 +37,7 @@ class ProductSerializer(serializers.ModelSerializer):
         read_only_fields = ("id", "created_at", "updated_at")
 
 
-class CategorySerializer(serializers.ModelSerializer):
+class CategorySerializer(ImageValidationMixin, serializers.ModelSerializer):
     class Meta:
         model = Category
         fields = (

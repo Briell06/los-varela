@@ -86,6 +86,45 @@ class ApiKeyPermissionTests(CatalogTestCase):
         self.assertEqual(with_key.status_code, status.HTTP_200_OK)
         self.assertEqual(with_key.json()["count"], 4)
 
+    @override_settings(MAX_IMAGE_UPLOAD_BYTES=10)
+    def test_oversized_image_upload_is_rejected(self):
+        response = self.client.post(
+            "/categories/",
+            self._category_upload(),
+            **AUTH_HEADER,
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("tamaño máximo", str(response.json()))
+
+    @override_settings(MAX_IMAGE_UPLOAD_BYTES=10)
+    def test_oversized_product_image_upload_is_rejected(self):
+        response = self.client.patch(
+            f"/products/{self.camisa.pk}/",
+            {
+                "image": SimpleUploadedFile(
+                    "cat.png", TINY_PNG, content_type="image/png"
+                )
+            },
+            **AUTH_HEADER,
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("tamaño máximo", str(response.json()))
+
+    def test_unsupported_image_format_is_rejected(self):
+        buffer = BytesIO()
+        Image.new("RGB", (1, 1), "white").save(buffer, format="BMP")
+        payload = self._category_upload()
+        payload["image"] = SimpleUploadedFile(
+            "cat.bmp", buffer.getvalue(), content_type="image/bmp"
+        )
+
+        response = self.client.post("/categories/", payload, **AUTH_HEADER)
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("Formato de imagen no permitido", str(response.json()))
+
     def test_include_inactive_categories_require_key(self):
         response = self.client.get(
             "/categories/",

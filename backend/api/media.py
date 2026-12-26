@@ -1,33 +1,65 @@
 """Public media proxy backed by Django storage."""
 
 import mimetypes
-from io import BytesIO
 from pathlib import PurePosixPath
 
 from django.core.files.storage import default_storage
-from django.http import Http404, HttpResponse
+from django.http import FileResponse, Http404
 from django.views.decorators.http import require_safe
-from PIL import Image
 
-ALLOWED_MEDIA_FOLDERS = {"category_images", "product_images"}
-FORMAT_CONTENT_TYPES = {
-    "AVIF": "image/avif",
-    "GIF": "image/gif",
-    "JPEG": "image/jpeg",
-    "PNG": "image/png",
-    "WEBP": "image/webp",
-}
+from api.image_utils import ALLOWED_MEDIA_FOLDERS, sniff_image_content_type
+
+SNIFF_BYTES = 64
 
 
-def detect_content_type(data: bytes, fallback_name: str) -> str:
-    try:
-        with Image.open(BytesIO(data)) as image:
-            content_type = FORMAT_CONTENT_TYPES.get(image.format or "")
-            if content_type:
-                return content_type
-    except Exception:
-        pass
-    return mimetypes.guess_type(fallback_name)[0] or "application/octet-stream"
+class PrefixedStream:
+    """Replay leading bytes before streaming the rest of an unseekable file."""
+
+    def __init__(self, prefix: bytes, stream):
+        self._prefix = prefix
+        self._stream = stream
+        self.name = getattr(stream, "name", "")
+        size = getattr(stream, "size", None)
+        if isinstance(size, int):
+            self.size = size
+
+    def read(self, size=-1):
+        if size is None or size < 0:
+            data = self._prefix + self._stream.read()
+            self._prefix = b""
+            return data
+        if size == 0:
+            return b""
+        if self._prefix:
+            data = self._prefix[:size]
+            self._prefix = self._prefix[size:]
+            if len(data) < size:
+                data += self._stream.read(size - len(data))
+            return data
+        return self._stream.read(size)
+
+    def close(self):
+        close = getattr(self._stream, "close", None)
+        if callable(close):
+            close()
+
+
+def _is_seekable(stream) -> bool:
+    seekable = getattr(stream, "seekable", None)
+    if callable(seekable):
+        try:
+            return bool(seekable())
+        except Exception:
+            return False
+    return hasattr(stream, "seek") and hasattr(stream, "tell")
+
+
+def detect_content_type(header: bytes, fallback_name: str) -> str:
+    return (
+        sniff_image_content_type(header)
+        or mimetypes.guess_type(fallback_name)[0]
+        or "application/octet-stream"
+    )
 
 
 @require_safe
@@ -42,15 +74,32 @@ def media_proxy(request, path):
 
     storage_name = normalized.as_posix()
     try:
-        with default_storage.open(storage_name, "rb") as stored_file:
-            data = stored_file.read()
+        stored_file = default_storage.open(storage_name, "rb")
     except FileNotFoundError, OSError:
         raise Http404 from None
 
-    response = HttpResponse(
-        data,
-        content_type=detect_content_type(data, storage_name),
-    )
-    response["Content-Length"] = str(len(data))
+    try:
+        header = stored_file.read(SNIFF_BYTES)
+        if _is_seekable(stored_file):
+            stored_file.seek(0)
+            stream = stored_file
+        else:
+            try:
+                stored_file.seek(0)
+            except AttributeError, OSError:
+                stream = PrefixedStream(header, stored_file)
+            else:
+                stream = stored_file
+    except OSError:
+        close = getattr(stored_file, "close", None)
+        if callable(close):
+            close()
+        raise Http404 from None
+
+    content_type = detect_content_type(header, storage_name)
+    response = FileResponse(stream, content_type=content_type)
+    size = getattr(stream, "size", None)
+    if isinstance(size, int) and "Content-Length" not in response:
+        response["Content-Length"] = str(size)
     response["Cache-Control"] = "public, max-age=86400, s-maxage=86400"
     return response
