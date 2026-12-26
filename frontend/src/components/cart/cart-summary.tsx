@@ -62,9 +62,9 @@ export function CartSummary({
 			: !hasShippingLocation && !hasUserInfo
 				? "Completa tus datos de entrega y guarda los cambios para continuar."
 				: !hasShippingLocation
-					? "Selecciona una dirección de entrega para continuar."
+					? "Selecciona un lugar de entrega para continuar."
 					: !hasUserInfo
-						? "Completa y guarda tu nombre y teléfonos para continuar."
+						? "Completa y guarda tu nombre, teléfonos y dirección exacta para continuar."
 						: "Se abrirá WhatsApp con el resumen de tu pedido para confirmarlo.";
 
 	return (
@@ -99,8 +99,13 @@ export function CartSummary({
 								<span className="text-xs leading-snug text-muted-foreground/90">
 									{shippingLocation
 										? shippingLocation.name
-										: "Selecciona una dirección"}
+										: "Selecciona un lugar de entrega"}
 								</span>
+								{userInfo.address.trim() ? (
+									<span className="text-xs leading-snug break-words text-muted-foreground/90">
+										Dirección exacta: {userInfo.address.trim()}
+									</span>
+								) : null}
 							</dt>
 							<dd className="shrink-0 font-medium tabular-nums">
 								{shippingLocation ? formatPrice(shippingCost) : "—"}

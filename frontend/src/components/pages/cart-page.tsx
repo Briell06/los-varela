@@ -31,6 +31,7 @@ export function CartPage() {
 	const senderPhone = useUserStore((state) => state.senderPhone);
 	const receiverPhone = useUserStore((state) => state.receiverPhone);
 	const addressId = useUserStore((state) => state.addressId);
+	const address = useUserStore((state) => state.address);
 	const shippingLocation = useUserStore(selectShippingLocation);
 
 	return (
@@ -115,6 +116,7 @@ export function CartPage() {
 								senderPhone,
 								receiverPhone,
 								addressId,
+								address,
 							}}
 							totalItems={totalItems}
 							subtotal={subtotal}

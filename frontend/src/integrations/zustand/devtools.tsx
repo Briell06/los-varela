@@ -55,6 +55,7 @@ export function ZustandDevtoolsPanel() {
 	const senderPhone = useUserStore((state) => state.senderPhone);
 	const receiverPhone = useUserStore((state) => state.receiverPhone);
 	const addressId = useUserStore((state) => state.addressId);
+	const address = useUserStore((state) => state.address);
 	const shippingLocation = useUserStore(selectShippingLocation);
 	const adminToken = useAdminStore((state) => state.token);
 
@@ -69,6 +70,7 @@ export function ZustandDevtoolsPanel() {
 		senderPhone,
 		receiverPhone,
 		addressId,
+		address,
 		shippingLocation,
 	};
 

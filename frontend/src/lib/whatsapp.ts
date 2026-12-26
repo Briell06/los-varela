@@ -88,7 +88,8 @@ export function buildWhatsAppOrderMessage({
 		`Nombre de quien recibe: ${userInfo.receiverName.trim() || "No indicado"}`,
 		`Teléfono del remitente (EE. UU.): ${formatOrderPhone(userInfo.senderPhone, "US")}`,
 		`Teléfono de quien recibe (Cuba): ${formatOrderPhone(userInfo.receiverPhone, "CU")}`,
-		`Dirección de entrega: ${shippingLocation.name}`,
+		`Lugar de entrega: ${shippingLocation.name}`,
+		`Dirección exacta: ${userInfo.address.trim() || "No indicada"}`,
 	];
 
 	return lines.join("\n");

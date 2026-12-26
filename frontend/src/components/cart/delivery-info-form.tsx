@@ -27,6 +27,7 @@ import { formatPhoneAsYouType, parsePhoneToE164 } from "#/lib/phone";
 import { useUserStore } from "#/lib/user-store";
 import {
 	deliveryAddressValidator,
+	deliveryLocationValidator,
 	receiverNameValidator,
 	receiverPhoneValidator,
 	senderPhoneValidator,
@@ -38,6 +39,7 @@ interface DeliveryFormValues {
 	senderPhone: string;
 	receiverPhone: string;
 	addressId: string;
+	address: string;
 }
 
 interface FieldLike {
@@ -59,7 +61,7 @@ interface DeliveryFieldProps {
 }
 
 function getInitialValues(): DeliveryFormValues {
-	const { receiverName, senderPhone, receiverPhone, addressId } =
+	const { receiverName, senderPhone, receiverPhone, addressId, address } =
 		useUserStore.getState();
 
 	return {
@@ -69,6 +71,7 @@ function getInitialValues(): DeliveryFormValues {
 			? formatPhoneAsYouType(receiverPhone, "CU")
 			: "",
 		addressId,
+		address,
 	};
 }
 
@@ -164,8 +167,9 @@ export function DeliveryInfoForm() {
 			const senderPhone = parsePhoneToE164(value.senderPhone, "US");
 			const receiverPhone = parsePhoneToE164(value.receiverPhone, "CU");
 			const location = getDeliveryLocation(value.addressId);
+			const address = value.address.trim();
 
-			if (!senderPhone || !receiverPhone || !location) {
+			if (!senderPhone || !receiverPhone || !location || !address) {
 				return;
 			}
 
@@ -174,6 +178,7 @@ export function DeliveryInfoForm() {
 				senderPhone,
 				receiverPhone,
 				addressId: location.id,
+				address,
 			});
 			setIsSaved(true);
 		},
@@ -257,6 +262,48 @@ export function DeliveryInfoForm() {
 												autoComplete="shipping name"
 												aria-invalid={Boolean(error)}
 												aria-describedby={getDescribedBy(id, { error })}
+												className="h-12 rounded-xl border-border/80 bg-card px-3.5 text-base"
+											/>
+										</DeliveryField>
+									);
+								}}
+							</form.Field>
+
+							<form.Field
+								name="address"
+								validators={{
+									onDynamic: ({ value }) => deliveryAddressValidator(value),
+								}}
+							>
+								{(field) => {
+									const error = getFieldError(field);
+									const id = "delivery-exact-address";
+
+									return (
+										<DeliveryField
+											id={id}
+											label="Dirección exacta"
+											error={error}
+											description="Calle, número y cualquier referencia útil para llegar."
+											className="sm:col-span-2"
+										>
+											<Input
+												id={id}
+												name={field.name}
+												type="text"
+												autoComplete="street-address"
+												value={field.state.value}
+												onBlur={field.handleBlur}
+												onChange={(event) =>
+													field.handleChange(event.target.value)
+												}
+												placeholder="Ej. Avenida 30, número 45, reparto…"
+												maxLength={200}
+												aria-invalid={Boolean(error)}
+												aria-describedby={getDescribedBy(id, {
+													error,
+													description: true,
+												})}
 												className="h-12 rounded-xl border-border/80 bg-card px-3.5 text-base"
 											/>
 										</DeliveryField>
@@ -376,7 +423,7 @@ export function DeliveryInfoForm() {
 							<form.Field
 								name="addressId"
 								validators={{
-									onDynamic: ({ value }) => deliveryAddressValidator(value),
+									onDynamic: ({ value }) => deliveryLocationValidator(value),
 								}}
 							>
 								{(field) => {
@@ -389,9 +436,9 @@ export function DeliveryInfoForm() {
 									return (
 										<DeliveryField
 											id={id}
-											label="Dirección de entrega"
+											label="Lugar de entrega"
 											error={error}
-											description="El costo de envío se agrega al resumen y al total del carrito."
+											description="Selecciona el lugar para calcular el costo de envío. El costo se agrega al resumen y al total del carrito."
 											className="sm:col-span-2"
 										>
 											<Select

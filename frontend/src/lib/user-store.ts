@@ -12,6 +12,7 @@ export interface UserInfo {
 	senderPhone: string;
 	receiverPhone: string;
 	addressId: string;
+	address: string;
 }
 
 interface UserStoreState extends UserInfo {
@@ -22,13 +23,14 @@ interface UserStoreState extends UserInfo {
 type PersistedUserState = UserInfo;
 
 const USER_STORAGE_KEY = "los-varela-user";
-const USER_STORAGE_VERSION = 1;
+const USER_STORAGE_VERSION = 2;
 
 const EMPTY_USER_INFO: UserInfo = {
 	receiverName: "",
 	senderPhone: "",
 	receiverPhone: "",
 	addressId: "",
+	address: "",
 };
 
 export const useUserStore = create<UserStoreState>()(
@@ -46,6 +48,7 @@ export const useUserStore = create<UserStoreState>()(
 								parsePhoneToE164(info.receiverPhone, "CU") ??
 								info.receiverPhone,
 							addressId: getDeliveryLocation(info.addressId)?.id ?? "",
+							address: info.address.trim(),
 						},
 						undefined,
 						"saveUserInfo",
@@ -68,7 +71,27 @@ export const useUserStore = create<UserStoreState>()(
 					senderPhone: state.senderPhone,
 					receiverPhone: state.receiverPhone,
 					addressId: state.addressId,
+					address: state.address,
 				}),
+				migrate: (persistedState) => {
+					const state = persistedState as
+						| Partial<PersistedUserState>
+						| undefined;
+
+					return {
+						receiverName:
+							typeof state?.receiverName === "string" ? state.receiverName : "",
+						senderPhone:
+							typeof state?.senderPhone === "string" ? state.senderPhone : "",
+						receiverPhone:
+							typeof state?.receiverPhone === "string"
+								? state.receiverPhone
+								: "",
+						addressId:
+							typeof state?.addressId === "string" ? state.addressId : "",
+						address: typeof state?.address === "string" ? state.address : "",
+					};
+				},
 				merge: (persistedState, currentState) => {
 					const state = persistedState as
 						| Partial<PersistedUserState>
@@ -93,6 +116,8 @@ export const useUserStore = create<UserStoreState>()(
 							getDeliveryLocation(state.addressId)
 								? state.addressId
 								: "",
+						address:
+							typeof state?.address === "string" ? state.address.trim() : "",
 					};
 				},
 			},
@@ -110,7 +135,8 @@ export function hasCompleteUserInfo(userInfo: UserInfo) {
 		userInfo.receiverName.trim() &&
 			parsePhoneToE164(userInfo.senderPhone, "US") &&
 			parsePhoneToE164(userInfo.receiverPhone, "CU") &&
-			getDeliveryLocation(userInfo.addressId),
+			getDeliveryLocation(userInfo.addressId) &&
+			userInfo.address.trim(),
 	);
 }
 
