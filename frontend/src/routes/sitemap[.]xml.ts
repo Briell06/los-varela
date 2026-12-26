@@ -17,10 +17,23 @@ function formatLastmod(value: string) {
 	return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
 }
 
+function latestLastmod(values: string[]) {
+	const dates = values
+		.map(formatLastmod)
+		.filter((value): value is string => Boolean(value))
+		.sort();
+	return dates.at(-1);
+}
+
+interface SitemapImage {
+	loc: string;
+	title?: string;
+}
+
 interface SitemapEntry {
 	loc: string;
 	lastmod?: string;
-	images?: string[];
+	images?: SitemapImage[];
 }
 
 export const Route = createFileRoute("/sitemap.xml")({
@@ -33,22 +46,45 @@ export const Route = createFileRoute("/sitemap.xml")({
 					fetchAllCategoriesFromBackend(),
 				]);
 
+				const catalogLastmod = latestLastmod(
+					products.map((product) => product.updated_at),
+				);
+				const categoriesLastmod = latestLastmod(
+					categories.map((category) => category.updated_at),
+				);
+				const homeLastmod = [catalogLastmod, categoriesLastmod]
+					.filter((value): value is string => Boolean(value))
+					.sort()
+					.at(-1);
+
 				const staticEntries: SitemapEntry[] = [
 					{
 						loc: `${siteUrl}/`,
-						images: [absoluteUrl("/hero-image.jpg")],
+						lastmod: homeLastmod,
+						images: [
+							{ loc: absoluteUrl("/hero-image.jpg"), title: "Los Varela" },
+						],
 					},
-					{ loc: `${siteUrl}/productos` },
+					{ loc: `${siteUrl}/productos`, lastmod: catalogLastmod },
 					{
 						loc: `${siteUrl}/categorias`,
-						images: categories.map((category) => category.image),
+						lastmod: categoriesLastmod,
+						images: categories.map((category) => ({
+							loc: absoluteUrl(category.image),
+							title: `Categoría ${category.title}`,
+						})),
 					},
 				];
 
 				const productEntries: SitemapEntry[] = products.map((product) => ({
 					loc: `${siteUrl}/productos/${product.id}`,
 					lastmod: formatLastmod(product.updated_at),
-					images: [product.image],
+					images: [
+						{
+							loc: absoluteUrl(product.image),
+							title: product.title,
+						},
+					],
 				}));
 
 				const entries = [...staticEntries, ...productEntries];
@@ -62,10 +98,12 @@ export const Route = createFileRoute("/sitemap.xml")({
 							: "";
 						const images = entry.images?.length
 							? `\n${entry.images
-									.map(
-										(image) =>
-											`    <image:image>\n      <image:loc>${escapeXml(absoluteUrl(image))}</image:loc>\n    </image:image>`,
-									)
+									.map((image) => {
+										const title = image.title
+											? `\n      <image:title>${escapeXml(image.title)}</image:title>`
+											: "";
+										return `    <image:image>\n      <image:loc>${escapeXml(absoluteUrl(image.loc))}</image:loc>${title}\n    </image:image>`;
+									})
 									.join("\n")}`
 							: "";
 						return `  <url>\n    <loc>${escapeXml(entry.loc)}</loc>${lastmod}${images}\n  </url>`;

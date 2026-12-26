@@ -13,7 +13,7 @@ import {
 
 const title = "Categorías de productos | Los Varela";
 const description =
-	"Explora las categorías de Los Varela y encuentra productos por tipo: alimentos, aseo, bebidas, hogar y más para tu día a día.";
+	"Explora las categorías de Los Varela: alimentos, belleza, calzado, camisas, cocina, decoración, fragancias, muebles, relojes y tecnología.";
 
 export const Route = createFileRoute("/categorias")({
 	head: () => {

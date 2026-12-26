@@ -18,8 +18,24 @@ function getAdminPassword(): string | null {
 	return password ? password : null;
 }
 
+function getBackendApiKey(): string | null {
+	const apiKey = env.BACKEND_API_KEY?.trim();
+	return apiKey ? apiKey : null;
+}
+
 export function isAdminConfigured(): boolean {
-	return getAdminPassword() !== null;
+	return getAdminPassword() !== null && getBackendApiKey() !== null;
+}
+
+function backendRequestHeaders(): Record<string, string> {
+	const apiKey = getBackendApiKey();
+	if (!apiKey) {
+		throw new ApiError(
+			"El acceso de administrador no está configurado en el servidor.",
+			503,
+		);
+	}
+	return { "X-API-Key": apiKey };
 }
 
 function hashValue(value: string) {
@@ -63,6 +79,7 @@ export function assertAdminToken(token: string): void {
 }
 
 async function fetchAllAdminProducts(): Promise<Product[]> {
+	const headers = backendRequestHeaders();
 	const products: Product[] = [];
 	let page = 1;
 
@@ -73,6 +90,7 @@ async function fetchAllAdminProducts(): Promise<Product[]> {
 				page,
 				include_inactive: true,
 			},
+			headers,
 		});
 
 		products.push(...response.results);
@@ -88,6 +106,7 @@ async function fetchAllAdminProducts(): Promise<Product[]> {
 }
 
 async function fetchAllAdminCategories(): Promise<Category[]> {
+	const headers = backendRequestHeaders();
 	const categories: Category[] = [];
 	let page = 1;
 
@@ -98,6 +117,7 @@ async function fetchAllAdminCategories(): Promise<Category[]> {
 				page,
 				include_inactive: true,
 			},
+			headers,
 		});
 
 		categories.push(...response.results);
@@ -129,6 +149,7 @@ export function createProductFromBackend(formData: FormData): Promise<Product> {
 		method: "POST",
 		schema: productSchema,
 		body: formData,
+		headers: backendRequestHeaders(),
 	});
 }
 
@@ -141,12 +162,14 @@ export function updateProductFromBackend(
 		schema: productSchema,
 		body: formData,
 		params: { include_inactive: true },
+		headers: backendRequestHeaders(),
 	});
 }
 
 export async function deleteProductFromBackend(id: string): Promise<void> {
 	await apiDelete(`/products/${encodeURIComponent(id)}/`, {
 		params: { include_inactive: true },
+		headers: backendRequestHeaders(),
 	});
 }
 
@@ -157,6 +180,7 @@ export function createCategoryFromBackend(
 		method: "POST",
 		schema: categorySchema,
 		body: formData,
+		headers: backendRequestHeaders(),
 	});
 }
 
@@ -169,11 +193,13 @@ export function updateCategoryFromBackend(
 		schema: categorySchema,
 		body: formData,
 		params: { include_inactive: true },
+		headers: backendRequestHeaders(),
 	});
 }
 
 export async function deleteCategoryFromBackend(id: string): Promise<void> {
 	await apiDelete(`/categories/${encodeURIComponent(id)}/`, {
 		params: { include_inactive: true },
+		headers: backendRequestHeaders(),
 	});
 }

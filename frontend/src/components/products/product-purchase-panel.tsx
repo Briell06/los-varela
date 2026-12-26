@@ -128,7 +128,7 @@ export function ProductPurchasePanel({ product }: ProductPurchasePanelProps) {
 					</span>
 					<Link
 						to="/carrito"
-						className="rounded-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+						className="inline-flex min-h-7 items-center rounded-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
 					>
 						Ver carrito
 					</Link>

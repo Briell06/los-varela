@@ -36,8 +36,9 @@ export function CartItemCard({
 			<div className="flex gap-3 lg:gap-4">
 				<Link
 					{...productLinkProps}
-					aria-label={`Ver ${item.title}`}
-					className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border/60 bg-muted p-1.5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 lg:size-24"
+					tabIndex={-1}
+					aria-hidden="true"
+					className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border/60 bg-muted p-1.5 lg:size-24"
 				>
 					{item.image ? (
 						<img
@@ -61,7 +62,7 @@ export function CartItemCard({
 					<div className="flex items-start justify-between gap-2">
 						<Link
 							{...productLinkProps}
-							className="min-w-0 rounded-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+							className="block min-w-0 rounded-sm py-1 -my-1 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
 						>
 							<h3 className="line-clamp-2 font-display text-base leading-tight font-semibold tracking-tight text-foreground hover:text-primary lg:text-lg">
 								{item.title}

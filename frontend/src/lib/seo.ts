@@ -103,11 +103,11 @@ export function buildSeoMeta({
 	const meta: Array<Record<string, string>> = [
 		{ title },
 		{ name: "description", content: socialDescription },
+		{
+			name: "robots",
+			content: robots ?? "index, follow, max-image-preview:large",
+		},
 	];
-
-	if (robots) {
-		meta.push({ name: "robots", content: robots });
-	}
 
 	meta.push(
 		{ property: "og:title", content: title },
@@ -212,8 +212,54 @@ export function buildSiteJsonLd() {
 				description: SITE_DESCRIPTION,
 				inLanguage: "es-MX",
 				publisher: { "@id": organizationId },
+				potentialAction: {
+					"@type": "SearchAction",
+					target: {
+						"@type": "EntryPoint",
+						urlTemplate: `${siteUrl}/productos?search={search_term_string}`,
+					},
+					"query-input": "required name=search_term_string",
+				},
 			},
 		],
+	};
+}
+
+interface WebPageJsonLdOptions {
+	name: string;
+	description: string;
+	path: string;
+	image?: string;
+}
+
+export function buildWebPageJsonLd({
+	name,
+	description,
+	path,
+	image,
+}: WebPageJsonLdOptions) {
+	const pageUrl = absoluteUrl(path);
+	const siteUrl = getSiteUrl();
+	const imageUrl = image ? absoluteUrl(image) : null;
+
+	return {
+		"@context": "https://schema.org",
+		"@type": "WebPage",
+		"@id": `${pageUrl}#webpage`,
+		url: pageUrl,
+		name,
+		description,
+		inLanguage: "es-MX",
+		isPartOf: { "@id": `${siteUrl}/#website` },
+		about: { "@id": `${siteUrl}/#organization` },
+		...(imageUrl
+			? {
+					primaryImageOfPage: {
+						"@type": "ImageObject",
+						url: imageUrl,
+					},
+				}
+			: {}),
 	};
 }
 
@@ -308,6 +354,7 @@ export function buildCollectionPageJsonLd({
 
 export function buildProductJsonLd(product: Product) {
 	const productUrl = absoluteUrl(`/productos/${product.id}`);
+	const siteUrl = getSiteUrl();
 
 	return {
 		"@context": "https://schema.org",
@@ -317,8 +364,10 @@ export function buildProductJsonLd(product: Product) {
 		description: normalizeSeoText(product.description),
 		image: [absoluteUrl(product.image)],
 		category: product.category,
-		sku: product.id,
+		sku: product.slug,
+		productID: product.id,
 		url: productUrl,
+		mainEntityOfPage: productUrl,
 		offers: {
 			"@type": "Offer",
 			url: productUrl,
@@ -327,8 +376,9 @@ export function buildProductJsonLd(product: Product) {
 			availability: "https://schema.org/InStock",
 			seller: {
 				"@type": "Organization",
+				"@id": `${siteUrl}/#organization`,
 				name: SITE_NAME,
-				url: getSiteUrl(),
+				url: siteUrl,
 			},
 		},
 	};

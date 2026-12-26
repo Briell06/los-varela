@@ -55,44 +55,44 @@ export function ErrorPage({ error }: ErrorComponentProps) {
 	};
 
 	return (
-		<div className="page-enter flex flex-col gap-5">
-			<section className="motion-soft relative isolate overflow-hidden rounded-[2rem] border border-border/80 bg-card shadow-xl shadow-destructive/10">
+		<div className="page-enter mx-auto flex w-full max-w-3xl flex-col gap-5 lg:gap-7">
+			<section className="motion-soft relative isolate w-full overflow-hidden rounded-[2rem] border border-border/80 bg-card shadow-xl shadow-destructive/10 lg:rounded-[2.5rem]">
 				<div
 					aria-hidden="true"
 					className="landing-atmosphere pointer-events-none absolute inset-0 opacity-70"
 				/>
 				<div
 					aria-hidden="true"
-					className="pointer-events-none absolute -top-20 -left-16 size-56 rounded-full bg-destructive/10 blur-3xl"
+					className="pointer-events-none absolute -top-20 -left-16 size-56 rounded-full bg-destructive/10 blur-3xl lg:size-64"
 				/>
 				<div
 					aria-hidden="true"
-					className="pointer-events-none absolute -right-16 -bottom-24 size-56 rounded-full bg-accent/15 blur-3xl"
+					className="pointer-events-none absolute -right-16 -bottom-24 size-56 rounded-full bg-accent/15 blur-3xl lg:size-64"
 				/>
 
-				<Empty className="relative gap-5 border-0 px-5 py-10 md:px-10 md:py-14">
-					<EmptyHeader className="max-w-md gap-3">
+				<Empty className="relative gap-5 border-0 px-5 py-10 md:px-10 md:py-14 lg:gap-6 lg:px-12 lg:py-16">
+					<EmptyHeader className="max-w-md gap-3 lg:max-w-lg lg:gap-4">
 						<EmptyMedia
 							variant="icon"
-							className="size-14 rounded-2xl bg-destructive/10 text-destructive shadow-sm ring-1 ring-destructive/15"
+							className="size-14 rounded-2xl bg-destructive/10 text-destructive shadow-sm ring-1 ring-destructive/15 lg:size-16"
 						>
-							<TriangleAlert className="size-7" aria-hidden="true" />
+							<TriangleAlert className="size-7 lg:size-8" aria-hidden="true" />
 						</EmptyMedia>
 						<Badge
 							variant="secondary"
-							className="h-7 rounded-full bg-destructive/10 px-3 text-xs font-semibold text-destructive"
+							className="h-7 rounded-full bg-destructive/10 px-3 text-xs font-semibold text-destructive lg:h-8 lg:px-3.5 lg:text-sm"
 						>
 							Algo salió mal
 						</Badge>
-						<h1 className="font-display text-3xl leading-tight font-semibold tracking-[-0.02em] text-balance sm:text-4xl">
+						<h1 className="font-display text-3xl leading-tight font-semibold tracking-[-0.02em] text-balance sm:text-4xl lg:text-5xl">
 							No pudimos cargar esta página
 						</h1>
-						<EmptyDescription className="text-base leading-relaxed">
+						<EmptyDescription className="text-base leading-relaxed lg:text-lg">
 							Ocurrió un problema inesperado mientras mostrábamos esta sección.
 							Puedes intentarlo de nuevo o volver al inicio.
 						</EmptyDescription>
 					</EmptyHeader>
-					<EmptyContent className="max-w-sm gap-2.5">
+					<EmptyContent className="max-w-sm gap-2.5 lg:max-w-md">
 						<Button
 							type="button"
 							className="h-12 w-full rounded-full text-base shadow-lg shadow-primary/15 active:scale-[0.98]"
@@ -127,10 +127,10 @@ export function ErrorPage({ error }: ErrorComponentProps) {
 
 			{errorDetails ? (
 				<details
-					className="motion-fade rounded-2xl border border-border/80 bg-muted/50 px-4 py-3 text-xs text-muted-foreground"
+					className="motion-fade w-full rounded-2xl border border-border/80 bg-muted/50 px-4 py-3 text-xs text-muted-foreground lg:px-5 lg:py-4"
 					style={{ animationDelay: "120ms" }}
 				>
-					<summary className="cursor-pointer rounded-sm font-semibold text-foreground/80 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+					<summary className="inline-flex min-h-7 cursor-pointer items-center rounded-sm font-semibold text-foreground/80 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
 						Detalles técnicos (solo desarrollo)
 					</summary>
 					<pre className="mt-2 max-h-64 overflow-auto font-mono text-[11px] leading-relaxed break-words whitespace-pre-wrap">

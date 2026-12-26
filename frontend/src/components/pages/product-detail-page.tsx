@@ -23,7 +23,6 @@ import {
 	EmptyDescription,
 	EmptyHeader,
 	EmptyMedia,
-	EmptyTitle,
 } from "#/components/ui/empty";
 import { Skeleton } from "#/components/ui/skeleton";
 import { formatPrice } from "#/lib/format";
@@ -89,14 +88,14 @@ export function ProductDetailPage() {
 					>
 						<Link
 							to="/"
-							className="rounded-sm hover:text-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+							className="inline-flex min-h-7 items-center rounded-sm hover:text-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
 						>
 							Inicio
 						</Link>
 						<ChevronRight className="size-3.5 shrink-0" aria-hidden="true" />
 						<Link
 							to="/productos"
-							className="rounded-sm hover:text-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+							className="inline-flex min-h-7 items-center rounded-sm hover:text-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
 						>
 							Productos
 						</Link>
@@ -247,13 +246,15 @@ export function ProductDetailSkeleton() {
 
 export function ProductDetailNotFound() {
 	return (
-		<Empty className="motion-soft rounded-2xl border border-dashed border-border bg-card">
-			<EmptyHeader>
+		<Empty className="motion-soft mx-auto w-full max-w-3xl rounded-[2rem] border border-dashed border-border bg-card px-6 py-12 md:py-16">
+			<EmptyHeader className="gap-3">
 				<EmptyMedia variant="icon">
 					<PackageSearch aria-hidden="true" />
 				</EmptyMedia>
-				<EmptyTitle className="font-display">Producto no encontrado</EmptyTitle>
-				<EmptyDescription>
+				<h1 className="font-display text-2xl font-medium tracking-tight md:text-3xl">
+					Producto no encontrado
+				</h1>
+				<EmptyDescription className="text-base">
 					Puede que ya no esté disponible o que el enlace haya cambiado.
 				</EmptyDescription>
 			</EmptyHeader>
@@ -268,15 +269,15 @@ export function ProductDetailNotFound() {
 
 export function ProductDetailError({ reset }: ErrorComponentProps) {
 	return (
-		<Empty className="rounded-2xl border border-dashed border-border bg-card">
-			<EmptyHeader>
+		<Empty className="motion-soft mx-auto w-full max-w-3xl rounded-[2rem] border border-dashed border-border bg-card px-6 py-12 md:py-16">
+			<EmptyHeader className="gap-3">
 				<EmptyMedia variant="icon">
 					<TriangleAlert aria-hidden="true" />
 				</EmptyMedia>
-				<EmptyTitle className="font-display">
+				<h1 className="font-display text-2xl font-medium tracking-tight md:text-3xl">
 					No pudimos cargar el producto
-				</EmptyTitle>
-				<EmptyDescription>
+				</h1>
+				<EmptyDescription className="text-base">
 					Revisa tu conexión e inténtalo de nuevo.
 				</EmptyDescription>
 			</EmptyHeader>

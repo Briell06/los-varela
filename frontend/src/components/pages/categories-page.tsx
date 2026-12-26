@@ -86,6 +86,7 @@ export function CategoriesPage() {
 				</Empty>
 			) : (
 				<>
+					<h2 className="sr-only">Todas las categorías</h2>
 					<ul
 						aria-label="Categorías de productos"
 						className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-3 xl:grid-cols-5"
@@ -131,15 +132,15 @@ export function CategoriesPage() {
 
 export function CategoriesPageError({ reset }: ErrorComponentProps) {
 	return (
-		<Empty className="motion-soft rounded-2xl border border-dashed border-border bg-card">
-			<EmptyHeader>
+		<Empty className="motion-soft mx-auto w-full max-w-3xl rounded-[2rem] border border-dashed border-border bg-card px-6 py-12 md:py-16">
+			<EmptyHeader className="gap-3">
 				<EmptyMedia variant="icon">
 					<TriangleAlert aria-hidden="true" />
 				</EmptyMedia>
-				<EmptyTitle className="font-display">
+				<h1 className="font-display text-2xl font-medium tracking-tight md:text-3xl">
 					No pudimos cargar las categorías
-				</EmptyTitle>
-				<EmptyDescription>
+				</h1>
+				<EmptyDescription className="text-base">
 					Revisa tu conexión e inténtalo de nuevo.
 				</EmptyDescription>
 			</EmptyHeader>

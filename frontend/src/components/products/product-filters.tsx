@@ -95,6 +95,7 @@ export function ProductFilters({
 	].filter(Boolean).length;
 	const [isOpen, setIsOpen] = useState(hasActiveFilters);
 	const [rangeError, setRangeError] = useState<string | null>(null);
+	const rangeErrorId = rangeError ? "filter-price-range-error" : undefined;
 
 	const form = useForm({
 		defaultValues: {
@@ -240,7 +241,9 @@ export function ProductFilters({
 										}}
 										aria-invalid={Boolean(error)}
 										aria-describedby={
-											error ? "filter-min-price-error" : undefined
+											[error ? "filter-min-price-error" : null, rangeErrorId]
+												.filter(Boolean)
+												.join(" ") || undefined
 										}
 										className="h-11 rounded-full bg-background text-base"
 									/>
@@ -290,7 +293,9 @@ export function ProductFilters({
 										}}
 										aria-invalid={Boolean(error)}
 										aria-describedby={
-											error ? "filter-max-price-error" : undefined
+											[error ? "filter-max-price-error" : null, rangeErrorId]
+												.filter(Boolean)
+												.join(" ") || undefined
 										}
 										className="h-11 rounded-full bg-background text-base"
 									/>
@@ -344,6 +349,7 @@ export function ProductFilters({
 
 				{rangeError ? (
 					<p
+						id="filter-price-range-error"
 						role="alert"
 						className="rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs leading-relaxed text-destructive"
 					>

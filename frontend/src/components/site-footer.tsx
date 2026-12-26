@@ -52,7 +52,7 @@ export function SiteFooter() {
 											exact: item.exact ?? false,
 											includeSearch: false,
 										}}
-										className="rounded-sm text-sm font-semibold text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+										className="inline-flex min-h-7 items-center rounded-sm text-sm font-semibold text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
 									>
 										{item.label}
 									</Link>

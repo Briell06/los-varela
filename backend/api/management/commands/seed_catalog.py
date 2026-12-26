@@ -1,7 +1,7 @@
-import shutil
 from pathlib import Path
 
-from django.conf import settings
+from django.core.files.base import ContentFile
+from django.core.files.storage import default_storage
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
@@ -39,14 +39,25 @@ class Command(BaseCommand):
         )
 
     def _copy_media(self):
-        media_root = Path(settings.MEDIA_ROOT)
         for source in sorted(SEED_DIR.rglob("*")):
             if not source.is_file() or source == FIXTURE_PATH:
                 continue
-            destination = media_root / source.relative_to(SEED_DIR)
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            if (
-                not destination.exists()
-                or destination.stat().st_size != source.stat().st_size
-            ):
-                shutil.copy2(source, destination)
+            relative_path = source.relative_to(SEED_DIR).as_posix()
+            data = source.read_bytes()
+
+            try:
+                if default_storage.exists(relative_path) and default_storage.size(
+                    relative_path
+                ) == len(data):
+                    continue
+                if default_storage.exists(relative_path):
+                    default_storage.delete(relative_path)
+            except NotImplementedError, OSError:
+                pass
+
+            saved_name = default_storage.save(relative_path, ContentFile(data))
+            if saved_name != relative_path:
+                raise CommandError(
+                    "Storage saved seed media under an unexpected name: "
+                    f"{saved_name} (expected {relative_path})"
+                )

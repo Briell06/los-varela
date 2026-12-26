@@ -74,16 +74,32 @@ These dark values prioritize legibility; adjust only with contrast checks (WCAG 
 
 ## Typography and Styling
 
-- Existing starter fonts: **Fraunces** (display serif, headings/hero) and **Manrope** (UI/body sans). Keep this pairing unless a deliberate rebrand happens.
-- Use Tailwind v4 CSS variables wired through `@theme inline` in `frontend/src/styles.css`; shadcn components consume the semantic tokens automatically.
-- Replace the leftover starter `--sea-ink`/`--lagoon` demo styling and the default zinc/black palette with the tokens above when building the storefront; keep CSS variable names aligned with shadcn conventions.
+- Brand fonts: **Fraunces** (display serif, headings/hero) and **Manrope** (UI/body sans), loaded in `frontend/src/styles.css`.
+- Tailwind v4 CSS variables are wired through `@theme inline` in `frontend/src/styles.css`; shadcn components consume the semantic tokens automatically. The Los Varela brand palette above is implemented for both light and dark (`:root` / `.dark`).
+- Keep CSS variable names aligned with shadcn conventions and use the semantic tokens (`bg-card`, `text-muted-foreground`, `border-border`, `bg-primary`, etc.) rather than raw zinc/black values.
 - Prefer generous whitespace, subtle sage-tinted borders, soft shadows, rounded product imagery, and green call-to-action buttons. Use ochre accent only for discounts, badges, or small focal points.
 - States: hover uses primary darkening; focus visible uses `ring` green; disabled uses muted background/muted-foreground; sale/compare-at prices use `fake_price` shown muted with strikethrough and `price` in primary/foreground.
+- Motion lives in `frontend/src/styles.css` (entry/fade/rise animations, cart feedback, scroll reveal). Keep motion subtle and never make content visibility depend on animation support.
 
-## UI Rules
+## Responsive Direction
 
-- Mobile-first responsive layouts; catalog grids should adapt 1 → 2 → 3/4 columns with consistent card heights and image aspect ratios.
-- Primary target is mobile: use a bottom mobile navbar for primary nav (landing, products, categories, cart). The cart nav item is always present; its badge/count appears only when the cart has at least one item. Desktop/PC gets a simple, functional UI only.
-- Spanish (Mexico) copy and labels; prices are in USD and formatted consistently through the shared `formatPrice` helper.
-- Use `lucide-react` icons and existing shadcn primitives (`src/components/ui`) rather than new raw controls.
-- Maintain accessible focus states, labels, alt text on product/category images, and empty/loading/error states for all data views.
+- **Mobile-first:** phones (320/390px) are the primary target. Use the fixed bottom `MobileBottomNav` for primary navigation (Inicio, Productos, Categorías, Carrito). The cart nav item is always present; its badge/count appears only when the cart has at least one item. Home keeps its mobile brand header/footer; other mobile pages omit the desktop footer.
+- **Tablet (768/1024px):** desktop header/footer appears at `md`; catalog uses 2–3 columns, categories 2–3 columns, and the products filter rail becomes sticky at `lg+`.
+- **Desktop (1280/1366/1440/1920px):** secondary but complete **editorial storefront** experience, not a stripped mobile view:
+  - Shared centered `max-w-7xl` container, sticky `SiteHeader` (4.5rem), `SiteFooter`, and generous editorial spacing.
+  - Home: split hero, value chips, featured products, category preview, trust/ordering band, brand video, closing CTA.
+  - Products: sticky left filter sidebar (`18rem`/`19rem` at `xl`) with search, category chips, price range, ordering; responsive 3/4-column grid with infinite scroll.
+  - Categories: 3-column (`lg`) / 5-column (`xl`) grid with a horizontal callout.
+  - Product detail: 2-column layout with sticky purchase/info column, breadcrumbs, formatted pricing, promise chips, and related-products carousel.
+  - Cart: 2-column layout with sticky summary; mobile stack order preserved.
+  - Error/404 states: centered `max-w-3xl` cards with clear recovery actions.
+- **Admin (`/admin`) is excluded** from the desktop storefront redesign.
+
+## Motion and Accessibility Guardrails
+
+- **Reduced motion:** all custom animations, transitions, smooth scrolling, cart feedback, and scroll reveal are disabled under `prefers-reduced-motion: reduce`; the homepage brand video pauses and stays on its poster. Scroll reveal only transforms position (never fades text to low contrast), and there are no infinite drift/glow loops.
+- **Autoplay media:** the looping brand video includes a 44px pause/play control (`aria-label`/`aria-controls`) so users can stop motion at any time, in addition to the reduced-motion default.
+- **Focus & keyboard:** visible focus-visible rings on all interactive controls, branded focus ring on mobile bottom-nav links, skip link to `#contenido-principal` that avoids the sticky header via scroll margin, keyboard-accessible mobile nav, route-change focus to `main` with polite heading announcement, and safe focus handling for the cart clear confirmation.
+- **Semantics & labels:** Spanish `lang="es-MX"`, one visible `<h1>` per page (including route-level product/category error states), sequential heading levels in cards/empty states, labeled landmarks/navs, form labels and error associations (including cross-field price range errors), alt text for product/category images, hidden duplicate card image links, and `aria-current` active nav states.
+- **Touch & readability:** primary controls and mobile nav items meet comfortable touch sizes; secondary text links have at least a 24px target height; body text maintains WCAG AA contrast against the sage/off-white surfaces.
+- **Verification widths:** 320, 390, 768, 1024, 1280, 1366, 1440, 1920. Every public page should have no horizontal overflow at these widths.

@@ -48,7 +48,7 @@ export function MobileBottomNav() {
 										? `Carrito, ${totalItems} ${totalItems === 1 ? "artículo" : "artículos"}`
 										: undefined
 								}
-								className="block"
+								className="block rounded-full focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
 							>
 								{({ isActive }) => (
 									<span

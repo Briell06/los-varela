@@ -19,42 +19,44 @@ Do not skip these docs; they are the source of truth for architecture, conventio
 - **Intent skills:** For substantial frontend work, follow the Intent workflow in the "Intent Skills (Frontend)" section below.
 
 Two independent apps, no root task runner:
-- `backend/` — Django 5.2 + DRF API (SQLite by default)
+- `backend/` — Django 6.1 + DRF 3.18 API (Python 3.14, uv-managed; SQLite local, Supabase Postgres production, Supabase Storage media, Vercel deployment)
 - `frontend/` — TanStack Start (React 19, Vite, Nitro) storefront
 
 The root `package.json`/`package-lock.json` only provide the `shadcn` CLI devDependency; app dependencies live in `frontend/` and use Bun.
 
 ## Critical Git Gotcha
 
-The root `.gitignore` is broad boilerplate that excludes `*.json`, `*.toml`, `migrations`, `media`, and `static`. Since nothing is tracked yet, `git add -A` silently omits essential files such as:
+The root `.gitignore` is broad boilerplate that still excludes patterns such as `*.json`, `*.toml`, `migrations`, `media`, and `static` (with exceptions for a few tracked config files). New or moved files matching those patterns can silently disappear from `git status`/`git add -A`, including:
 - root `package.json`, `package-lock.json`, `opencode.json`
-- `frontend/package.json`, `frontend/tsconfig.json`, `frontend/biome.json`, `frontend/components.json`, `.cta.json`, `.vscode/`
+- `frontend/package.json`, `frontend/tsconfig.json`, `frontend/biome.json`, `frontend/components.json`, `.vscode/`
 - `backend/api/migrations/*` (new migrations never appear in `git status`)
 - any new `pyproject.toml` / `*.json` config
 
-Use explicit `git add -f` for these files when staging, or clean up the ignore rules first. Ignore rules were consolidated into the root `.gitignore`; there is no `frontend/.gitignore`.
+Use explicit `git add -f` for these files when staging, or clean up the ignore rules. Check `git status --ignored --short` if a new config/migration is missing. Ignore rules live in the root `.gitignore`; there is no `frontend/.gitignore`.
 
 ## Backend (`backend/`)
 
-Setup and run (Python 3.14 installed; deps in `requirements.txt`):
+Setup and run (Python 3.14 installed; dependencies managed with `uv` from `pyproject.toml`/`uv.lock`; `requirements.txt` is a generated export):
 ```bash
 cd backend
-uv pip install -r requirements.txt   # or pip install -r requirements.txt
-python manage.py migrate
-python manage.py runserver
-python manage.py test                # API tests in api/tests.py
+uv sync
+uv run python manage.py migrate
+uv run python manage.py runserver
+uv run python manage.py test        # tests live in api/tests/
+uv run ruff check . && uv run ruff format --check .
 ```
 
 Key facts:
-- Apps: `config` (settings/urls/wsgi) + `api`. `manage.py` sets `DJANGO_SETTINGS_MODULE=config.settings`.
-- Routes from `api.urls` mount at root: DRF router serves `/categories/`, `/products/`; Django admin is `/admin/`.
-- `Category` and `Product` use UUID PKs, `is_active` soft-hiding, Spanish admin/model labels (`es-mx`), images under `media/`. `Product` has `price` and optional compare-at `fake_price`.
+- Apps: `config` (environment-driven settings/storage/URLs/wsgi) + `api` (domain, auth, permissions, tests, commands). `manage.py` sets `DJANGO_SETTINGS_MODULE=config.settings`.
+- Routes from `api.urls` mount at root: DRF router serves `/categories/`, `/products/`; `/admin/` is Django admin; `/api/schema/`, `/api/docs/`, `/api/redoc/` are OpenAPI docs.
+- `Category` and `Product` use UUID PKs, `is_active` soft-hiding, Spanish admin/model labels (`es-mx`), images under `category_images/`/`product_images/`. `Product` has `price` (non-negative constraint) and optional compare-at `fake_price`; models have active/order/category/price indexes.
 - `ProductSerializer.category` is a read-only `StringRelatedField` returning the category title (not UUID) and `category_id` accepts/returns the category UUID; `CategorySerializer` returns category fields only (no nested products — fetch category products with `/products/?category=<uuid>`). Decimals are returned as numbers (`COERCE_DECIMAL_TO_STRING: False`).
-- Product list full-text search is case- and accent-insensitive (`api.filters.AccentInsensitiveSearchFilter`), including `ñ` normalized to `n`, via portable SQL functions for SQLite/MySQL; see `backend/README.md`.
-- API tests exist in `api/tests.py`; auth/permissions are still not configured. ModelViewSets currently allow public writes — restrict before public exposure.
-- DB uses `dj_database_url`: `DATABASE_URL` overrides `backend/db.sqlite3`.
-- CORS allows `http://localhost:3000` and `https://los-varela.vercel.app`; `ALLOWED_HOSTS` includes `losvarelaadmin.pythonanywhere.com`. Keep in sync with deployment.
-- Dependencies are listed in `requirements.txt` and `pyproject.toml`/`uv.lock` (including `django-filter==26.2`).
+- Product list full-text search is case- and accent-insensitive (`api.filters.AccentInsensitiveSearchFilter`), including `ñ` normalized to `n`, via portable SQL functions for SQLite/Postgres; see `backend/README.md`.
+- Public active reads are open. Writes and `include_inactive=true` require `X-API-Key` matching `BACKEND_API_KEY` (`api/authentication.py`, `api/permissions.py`); frontend admin server functions send it from server-only `BACKEND_API_KEY`. Tests are in `api/tests/` (42 tests, coverage ~85%).
+- DB uses `dj_database_url`: local SQLite `backend/db.sqlite3`; production Supabase Postgres via `DATABASE_URL` (transaction pooler) and `DIRECT_DATABASE_URL` for admin/migration commands. Media uses `config.storage.SupabaseS3Storage` when `SUPABASE_URL`/`SUPABASE_STORAGE_BUCKET` are configured, otherwise local filesystem under `backend/media/`.
+- Management commands: `seed_catalog` (fixture + media via `default_storage`) and `import_catalog` (legacy API import preserving UUIDs/slugs/timestamps and inactive nested products; supports `--dry-run`, `--skip-images`). Live source currently at `https://losvarelaadmin.pythonanywhere.com` (plain JSON lists).
+- CORS allows `http://localhost:3000` and `https://los-varela.vercel.app` (plus env list); `ALLOWED_HOSTS` includes local hosts, legacy PythonAnywhere host, and auto-added Vercel hostnames. Keep in sync with deployment.
+- Deployment/upgrade docs: `backend/UPGRADE_PLAN.md`, `backend/docs/README.md`, `backend/docs/VERCEL_SUPABASE_DEPLOYMENT.md`, `backend/docs/CATALOG_MIGRATION.md`, `backend/docs/API_SECURITY.md`. Vercel backend project `los-varela-api` exists (`backend/` root); Supabase project `los-varela` exists (`qgndaeiibdzjvlejchkk`, `us-east-1`); storage bucket/credentials, env vars, data import, and deployment remain pending.
 
 ## Frontend (`frontend/`)
 
@@ -65,23 +67,27 @@ bun install
 bun run dev      # Vite dev server on port 3000
 bun run build    # Nitro build into .output/
 node .output/server/index.mjs   # run production build
-bun run check    # biome check/fix diagnostics (currently fails on scaffold formatting)
+bun run check    # biome check (lint + format + import organization)
 bun run lint     # biome lint
 bun run format   # biome format (does not write; add --write to apply)
+bunx tsc --noEmit # TypeScript type-check
 ```
 
 Key facts:
 - File-based routing in `src/routes`; root layout `src/routes/__root.tsx`. `src/routeTree.gen.ts` is generated by the Vite/TanStack plugin — never hand-edit (read-only in `.vscode`, excluded from Biome).
 - `bun run generate-routes` is just an alias for `vite build`; routes regenerate during dev/build.
 - Router created in `src/router.tsx` via `getRouter()`; TanStack Query SSR wiring is in `src/integrations/tanstack-query/root-provider.tsx`, query client passed via router context (`MyRouterContext` in `__root.tsx`).
-- Planned/required stack: TanStack Query for server state, TanStack Router for routes/search params, **Zustand** for client/global state (not installed yet — add with bun), Zod for validation (installed), shadcn/ui + Tailwind v4 for UI, Biome for lint/format. See `CONTEXT.md`.
-- Admin panel `/admin`: TanStack Form password gate validated server-side against `ADMIN_PASSWORD`; persisted HMAC session token in Zustand (`los-varela-admin`); product/category CRUD uses token-protected server functions and TanStack Query invalidation. See `frontend/README.md`.
-- Mobile-first: the app is mainly for mobile devices with a bottom mobile navbar. Main pages: landing, products, categories, cart. Cart nav item is always present; badge/count appears when the cart has items. PC/desktop gets a simple (secondary) UI.
+- Stack in use: TanStack Query for server state, TanStack Router for routes/search params, **Zustand 5.1.1** for client/global state (installed; cart/user/admin stores with `persist` + dev-only `devtools`), Zod + TanStack Form for validation/forms, shadcn/ui + Tailwind v4 for UI, Biome for lint/format. See `CONTEXT.md` and `frontend/README.md`.
+- Admin panel `/admin`: TanStack Form password gate validated server-side against `ADMIN_PASSWORD`; persisted HMAC session token in Zustand (`los-varela-admin`); product/category CRUD uses token-protected server functions that send the server-only `BACKEND_API_KEY` as `X-API-Key` to the Django backend, plus TanStack Query invalidation. See `frontend/README.md`.
+- Mobile-first: the app targets mobile devices with a bottom mobile navbar; main pages are home, products, categories, and cart. The cart nav item is always present; badge/count appears when the cart has items. Desktop/PC gets the full editorial storefront experience (sticky header/footer, filter rail, sticky product/cart panels) across public pages; `/admin` is excluded from the desktop redesign.
+- Zustand devtools: all three persisted stores use `devtools` middleware enabled only when `import.meta.env.DEV`, sharing connection `Los Varela`. An in-app Zustand panel is registered with TanStack Devtools in `src/integrations/zustand/devtools.tsx`; open the TanStack Devtools button and select the **Zustand** tab. `@redux-devtools/extension` is a devDependency for typing.
 - Path aliases: `#/*` is canonical (shadcn aliases); `@/*` also maps to `src/` in `tsconfig.json`; `package.json` imports defines `#/*`.
-- Biome covers `src/**`, `.vscode/**`, `index.html`, `vite.config.ts`; ignores `src/routeTree.gen.ts` and `src/styles.css` (tabs, double quotes, organized imports).
-- shadcn config is `frontend/components.json` (`new-york`, zinc base currently, aliases `#/components`, `#/lib`); components live in `src/components/ui`. Run shadcn CLI from `frontend/` (e.g. `pnpm dlx shadcn@latest add <component>` per `.cursorrules`/README); a root `shadcn` devDependency and `opencode.json` shadcn MCP are also available.
-- `src/styles.css` still has starter demo styling and a black/zinc shadcn palette; replace with the green tokens in `DESIGN.md` (`#125441` primary) when building UI.
-- No frontend test suite or test script exists.
+- Biome covers `src/**`, `.vscode/**`, `index.html`, `vite.config.ts`; ignores `src/routeTree.gen.ts` and `src/styles.css` (tabs, double quotes, organized imports). `bun run check` passes; keep it green.
+- shadcn config is `frontend/components.json` (`new-york`, `baseColor: "zinc"` as generator base, aliases `#/components`, `#/lib`); components live in `src/components/ui`. Run the shadcn CLI from `frontend/` with Bun (`bunx shadcn@latest add <component>`); a root `shadcn` devDependency and `opencode.json` shadcn MCP are also available.
+- `src/styles.css` implements the Los Varela brand tokens from `DESIGN.md` (`#125441` primary, sage neutrals, `#C89B4B` accent, Fraunces + Manrope, light/dark tokens) plus motion utilities and reduced-motion guardrails; there is no starter demo styling left.
+- Accessibility/motion guardrails: one visible `<h1>` per page (including route-level error/not-found states), sequential headings for cards/empty states, skip link with sticky-header scroll margin, semantic landmarks/labels, focus-visible rings, enlarged link targets, SPA route-change focus/announcement, safe cart-clear confirmation focus, full `prefers-reduced-motion` handling, transform-only scroll reveal, and a 44px pause/play control for the brand video (paused by default under reduced motion).
+- SEO: `src/lib/seo.ts` builds canonical/Open Graph/Twitter metadata with default `index, follow, max-image-preview:large` robots, WebSite `SearchAction`, homepage `WebPage` JSON-LD, enriched Product/Offer JSON-LD (`slug` SKU, product ID, seller linked to Organization), and sitemap `<lastmod>`/`<image:title>` entries. Google Fonts is loaded via a `<head>` stylesheet link (no CSS `@import`).
+- No frontend automated test runner or test script exists. Verify with `bun run check`, `bunx tsc --noEmit`, `bun run build`, and browser/Playwright smoke checks at 320/390, 768/1024, 1280/1366/1440/1920 widths; see `frontend/README.md` for details.
 
 ## Intent Skills (Frontend)
 

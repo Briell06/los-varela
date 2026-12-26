@@ -35,24 +35,26 @@ ACCENT_REPLACEMENTS = {
     "ÿ": "y",
 }
 
-SQL_REPLACEMENTS = []
-for _source, _target in ACCENT_REPLACEMENTS.items():
-    SQL_REPLACEMENTS.append((_source, _target))
-    _upper = _source.upper()
-    if _upper != _source:
-        SQL_REPLACEMENTS.append((_upper, _target))
+
+def _build_sql_replacements() -> tuple[tuple[str, str], ...]:
+    replacements: list[tuple[str, str]] = []
+    for source, target in ACCENT_REPLACEMENTS.items():
+        replacements.append((source, target))
+        upper = source.upper()
+        if upper != source:
+            replacements.append((upper, target))
+    return tuple(replacements)
+
+
+SQL_REPLACEMENTS = _build_sql_replacements()
 
 
 def normalize_search_text(value: str) -> str:
-    return "".join(
-        ACCENT_REPLACEMENTS.get(char, char) for char in value.casefold()
-    )
+    return "".join(ACCENT_REPLACEMENTS.get(char, char) for char in value.casefold())
 
 
 def normalized_field_expression(field_name: str):
-    expression = Lower(
-        Coalesce(F(field_name), Value(""), output_field=CharField())
-    )
+    expression = Lower(Coalesce(F(field_name), Value(""), output_field=CharField()))
     for source, target in SQL_REPLACEMENTS:
         expression = Replace(
             expression,
@@ -66,8 +68,8 @@ def normalized_field_expression(field_name: str):
 class AccentInsensitiveSearchFilter(SearchFilter):
     """Case- and accent-insensitive search using portable SQL functions.
 
-    Works consistently on SQLite development and MySQL production without
-    requiring database extensions or schema changes.
+    Works consistently on SQLite development and Postgres/MySQL production
+    without requiring database extensions or schema changes.
     """
 
     def filter_queryset(self, request, queryset, view):

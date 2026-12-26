@@ -4,7 +4,11 @@ from django.db import models
 from django.utils.html import format_html
 
 
-# Create your models here.
+class ActiveQuerySet(models.QuerySet):
+    def active(self):
+        return self.filter(is_active=True)
+
+
 class Category(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     title = models.CharField(max_length=100)
@@ -13,11 +17,29 @@ class Category(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     is_active = models.BooleanField(default=True, verbose_name="Activo")
 
+    objects = ActiveQuerySet.as_manager()
+
+    class Meta:
+        ordering = ("title",)
+        indexes = [
+            models.Index(
+                fields=["is_active", "title"],
+                name="cat_active_title_idx",
+            ),
+        ]
+
     def __str__(self):
         return self.title
 
     def mostrar_imagen(self):
-        return format_html(f"<img src='{self.image.url}' width='100' height='100' />")
+        if not self.image:
+            return "Sin imagen"
+        return format_html(
+            '<img src="{}" width="100" height="100" alt="" />',
+            self.image.url,
+        )
+
+    mostrar_imagen.short_description = "Imagen"
 
 
 class Product(models.Model):
@@ -47,8 +69,40 @@ class Product(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     is_active = models.BooleanField(default=True, verbose_name="Activo")
 
+    objects = ActiveQuerySet.as_manager()
+
+    class Meta:
+        ordering = ("-updated_at",)
+        indexes = [
+            models.Index(
+                fields=["is_active", "-updated_at"],
+                name="prod_active_updated_idx",
+            ),
+            models.Index(
+                fields=["category", "is_active"],
+                name="prod_cat_active_idx",
+            ),
+            models.Index(
+                fields=["is_active", "price"],
+                name="prod_active_price_idx",
+            ),
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(price__gte=0),
+                name="product_price_gte_zero",
+            ),
+        ]
+
     def __str__(self):
         return self.title
 
     def mostrar_imagen(self):
-        return format_html(f"<img src='{self.image.url}' width='100' height='100' />")
+        if not self.image:
+            return "Sin imagen"
+        return format_html(
+            '<img src="{}" width="100" height="100" alt="" />',
+            self.image.url,
+        )
+
+    mostrar_imagen.short_description = "Imagen"

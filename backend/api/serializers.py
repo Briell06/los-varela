@@ -27,6 +27,7 @@ class ProductSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         )
+        read_only_fields = ("id", "created_at", "updated_at")
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -40,3 +41,4 @@ class CategorySerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         )
+        read_only_fields = ("id", "created_at", "updated_at")

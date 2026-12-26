@@ -101,14 +101,20 @@ interface RequestOptions {
 	params?: QueryParams;
 	signal?: AbortSignal;
 	body?: FormData | Record<string, unknown>;
+	headers?: Record<string, string>;
 }
 
 async function performRequest(
 	path: string,
 	method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE",
-	{ params, signal, body }: RequestOptions = {},
+	{ params, signal, body, headers: extraHeaders }: RequestOptions = {},
 ): Promise<Response> {
 	const headers = new Headers({ Accept: "application/json" });
+
+	for (const [key, value] of Object.entries(extraHeaders ?? {})) {
+		headers.set(key, value);
+	}
+
 	let requestBody: BodyInit | undefined;
 
 	if (body instanceof FormData) {
@@ -175,13 +181,18 @@ interface ApiGetOptions<TSchema extends z.ZodType> {
 	schema: TSchema;
 	params?: QueryParams;
 	signal?: AbortSignal;
+	headers?: Record<string, string>;
 }
 
 export async function apiGet<TSchema extends z.ZodType>(
 	path: string,
-	{ schema, params, signal }: ApiGetOptions<TSchema>,
+	{ schema, params, signal, headers }: ApiGetOptions<TSchema>,
 ): Promise<z.output<TSchema>> {
-	const response = await performRequest(path, "GET", { params, signal });
+	const response = await performRequest(path, "GET", {
+		params,
+		signal,
+		headers,
+	});
 	return parseResponse(response, schema);
 }
 
@@ -192,19 +203,24 @@ interface ApiSendOptions<TSchema extends z.ZodType> extends RequestOptions {
 
 export async function apiSend<TSchema extends z.ZodType>(
 	path: string,
-	{ method, schema, params, signal, body }: ApiSendOptions<TSchema>,
+	{ method, schema, params, signal, body, headers }: ApiSendOptions<TSchema>,
 ): Promise<z.output<TSchema>> {
 	const response = await performRequest(path, method, {
 		params,
 		signal,
 		body,
+		headers,
 	});
 	return parseResponse(response, schema);
 }
 
 export async function apiDelete(
 	path: string,
-	{ params, signal }: Pick<RequestOptions, "params" | "signal"> = {},
+	{
+		params,
+		signal,
+		headers,
+	}: Pick<RequestOptions, "params" | "signal" | "headers"> = {},
 ): Promise<void> {
-	await performRequest(path, "DELETE", { params, signal });
+	await performRequest(path, "DELETE", { params, signal, headers });
 }
