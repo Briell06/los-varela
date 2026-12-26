@@ -7,12 +7,16 @@ const skeletonItems = [
 	"category-skeleton-4",
 	"category-skeleton-5",
 	"category-skeleton-6",
+	"category-skeleton-7",
+	"category-skeleton-8",
+	"category-skeleton-9",
+	"category-skeleton-10",
 ] as const;
 
 export function CategoriesGridSkeleton() {
 	return (
 		<output
-			className="motion-fade grid grid-cols-2 gap-3 md:grid-cols-3"
+			className="motion-fade grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-3 xl:grid-cols-5"
 			aria-label="Cargando categorías"
 		>
 			{skeletonItems.map((item) => (
