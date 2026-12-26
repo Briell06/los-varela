@@ -37,8 +37,8 @@ export function ProductCard({
 			<article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md">
 				<div className="relative aspect-square overflow-hidden bg-muted">
 					<Link
-						to="/productos/$productId"
-						params={{ productId: product.id }}
+						to="/productos/$slug"
+						params={{ slug: product.slug }}
 						preload="intent"
 						tabIndex={-1}
 						aria-hidden="true"
@@ -112,8 +112,8 @@ export function ProductCard({
 						{product.category}
 					</p>
 					<Link
-						to="/productos/$productId"
-						params={{ productId: product.id }}
+						to="/productos/$slug"
+						params={{ slug: product.slug }}
 						preload="intent"
 						className="rounded-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
 					>

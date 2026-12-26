@@ -46,6 +46,17 @@ export const idParamsSchema = z.object({
 
 export type IdParams = z.infer<typeof idParamsSchema>;
 
+export const slugParamsSchema = z.object({
+	slug: z
+		.string()
+		.trim()
+		.min(1)
+		.max(160)
+		.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug inválido."),
+});
+
+export type SlugParams = z.infer<typeof slugParamsSchema>;
+
 export function normalizeProductListParams(
 	params: ProductListParams = {},
 ): ProductListParams {

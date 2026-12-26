@@ -263,6 +263,55 @@ export function ProductsPage() {
 					)}
 				</section>
 			</div>
+
+			<section
+				aria-labelledby="guia-catalogo"
+				className="scroll-reveal flex flex-col gap-4 rounded-3xl border border-border/80 bg-card p-5 shadow-sm lg:rounded-[2rem] lg:p-7"
+			>
+				<div className="flex flex-col gap-1.5">
+					<h2
+						id="guia-catalogo"
+						className="font-display text-2xl font-semibold tracking-tight lg:text-3xl"
+					>
+						Cómo encontrar lo que buscas
+					</h2>
+					<p className="max-w-3xl text-sm leading-relaxed text-muted-foreground lg:text-base">
+						Usa la búsqueda por nombre y combina los filtros de categoría,
+						precio y orden para acotar el catálogo de Los Varela. Los precios se
+						muestran en dólares estadounidenses (USD) y puedes agregar productos
+						al carrito mientras recorres los resultados.
+					</p>
+				</div>
+				<div className="grid gap-3 sm:grid-cols-3">
+					<div className="rounded-2xl border border-border/70 bg-background/60 p-4">
+						<h3 className="font-display text-base font-semibold">
+							Explora por categoría
+						</h3>
+						<p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+							Elige una categoría para ver solo los productos disponibles de ese
+							tipo y compara sus precios.
+						</p>
+					</div>
+					<div className="rounded-2xl border border-border/70 bg-background/60 p-4">
+						<h3 className="font-display text-base font-semibold">
+							Ajusta el orden
+						</h3>
+						<p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+							Ordena por novedades, nombre o precio, de menor a mayor o al
+							revés, para revisar el catálogo a tu ritmo.
+						</p>
+					</div>
+					<div className="rounded-2xl border border-border/70 bg-background/60 p-4">
+						<h3 className="font-display text-base font-semibold">
+							Continúa por WhatsApp
+						</h3>
+						<p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+							En el carrito elige el lugar y la dirección exacta de entrega para
+							preparar el resumen y confirmar tu pedido por WhatsApp.
+						</p>
+					</div>
+				</div>
+			</section>
 		</div>
 	);
 }

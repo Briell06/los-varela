@@ -27,7 +27,7 @@ import {
 import { Skeleton } from "#/components/ui/skeleton";
 import { formatPrice } from "#/lib/format";
 
-const routeApi = getRouteApi("/productos_/$productId");
+const routeApi = getRouteApi("/productos_/$slug");
 
 export function ProductDetailPage() {
 	const { product } = routeApi.useLoaderData();
@@ -205,6 +205,54 @@ export function ProductDetailPage() {
 			</div>
 
 			<RelatedProductsCarousel product={product} />
+
+			<section
+				aria-labelledby="informacion-compra"
+				className="scroll-reveal flex flex-col gap-4 rounded-3xl border border-border/80 bg-card p-5 shadow-sm lg:flex-row lg:items-start lg:gap-8 lg:rounded-[2rem] lg:p-7"
+			>
+				<div className="flex flex-col gap-1.5 lg:max-w-sm">
+					<h2
+						id="informacion-compra"
+						className="font-display text-2xl font-semibold tracking-tight lg:text-3xl"
+					>
+						Información de compra y entrega
+					</h2>
+					<p className="text-sm leading-relaxed text-muted-foreground lg:text-base">
+						Los precios de Los Varela se muestran en dólares estadounidenses
+						(USD). La compra se coordina por WhatsApp con el resumen de tu
+						pedido.
+					</p>
+				</div>
+				<div className="grid flex-1 gap-3 sm:grid-cols-3">
+					<div className="rounded-2xl border border-border/70 bg-background/60 p-4">
+						<h3 className="font-display text-base font-semibold">
+							Envío según tu lugar
+						</h3>
+						<p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+							Elige el lugar de entrega en el carrito para calcular el costo de
+							envío y agrégalo al total.
+						</p>
+					</div>
+					<div className="rounded-2xl border border-border/70 bg-background/60 p-4">
+						<h3 className="font-display text-base font-semibold">
+							Dirección exacta
+						</h3>
+						<p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+							Escribe calle, número y referencias para que sepamos dónde
+							entregar tu pedido.
+						</p>
+					</div>
+					<div className="rounded-2xl border border-border/70 bg-background/60 p-4">
+						<h3 className="font-display text-base font-semibold">
+							Pedido por WhatsApp
+						</h3>
+						<p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+							Agrega productos, guarda tus datos de entrega y continúa por
+							WhatsApp para confirmar.
+						</p>
+					</div>
+				</div>
+			</section>
 		</div>
 	);
 }

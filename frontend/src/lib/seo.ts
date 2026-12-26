@@ -65,6 +65,22 @@ export function truncateSeoText(value: string, maxLength = 160) {
 	return `${cut.trimEnd()}…`;
 }
 
+export function buildPageTitle(title: string, maxLength = 60) {
+	const suffix = ` | ${SITE_NAME}`;
+	const fullTitle = `${normalizeSeoText(title)}${suffix}`;
+
+	if (fullTitle.length <= maxLength) {
+		return fullTitle;
+	}
+
+	const availableTitleLength = maxLength - suffix.length;
+	if (availableTitleLength <= 1) {
+		return fullTitle.slice(0, maxLength);
+	}
+
+	return `${truncateSeoText(title, availableTitleLength)}${suffix}`;
+}
+
 interface SeoMetaOptions {
 	title: string;
 	description: string;
@@ -290,6 +306,7 @@ export function buildBreadcrumbJsonLd(items: BreadcrumbItem[]) {
 export interface CollectionPageItem {
 	id: string;
 	title: string;
+	slug?: string;
 }
 
 interface CollectionPageJsonLdOptions {
@@ -341,7 +358,7 @@ export function buildCollectionPageJsonLd({
 				"@type": "ListItem",
 				position: index + 1,
 				name: item.title,
-				url: absoluteUrl(`/productos/${item.id}`),
+				url: absoluteUrl(`/productos/${item.slug ?? item.id}`),
 			})),
 		});
 	}
@@ -353,7 +370,7 @@ export function buildCollectionPageJsonLd({
 }
 
 export function buildProductJsonLd(product: Product) {
-	const productUrl = absoluteUrl(`/productos/${product.id}`);
+	const productUrl = absoluteUrl(`/productos/${product.slug}`);
 	const siteUrl = getSiteUrl();
 
 	return {
@@ -388,6 +405,6 @@ export function buildProductBreadcrumbJsonLd(product: Product) {
 	return buildBreadcrumbJsonLd([
 		{ name: "Inicio", path: "/" },
 		{ name: "Productos", path: "/productos" },
-		{ name: product.title, path: `/productos/${product.id}` },
+		{ name: product.title, path: `/productos/${product.slug}` },
 	]);
 }

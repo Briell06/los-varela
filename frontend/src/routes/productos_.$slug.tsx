@@ -1,13 +1,19 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import {
 	ProductDetailError,
 	ProductDetailNotFound,
 	ProductDetailPage,
 	ProductDetailSkeleton,
 } from "#/components/pages/product-detail-page";
-import { idParamsSchema } from "#/lib/api/params";
-import { productQueryOptions } from "#/lib/api/products";
+import { idParamsSchema, slugParamsSchema } from "#/lib/api/params";
 import {
+	productBySlugQueryOptions,
+	productQueryOptions,
+	productsInfiniteQueryOptions,
+} from "#/lib/api/products";
+import type { Product } from "#/lib/api/schemas";
+import {
+	buildPageTitle,
 	buildProductBreadcrumbJsonLd,
 	buildProductJsonLd,
 	buildSeoMeta,
@@ -23,19 +29,23 @@ function isNotFoundError(error: unknown) {
 	return (error as { status?: unknown }).status === 404;
 }
 
-export const Route = createFileRoute("/productos_/$productId")({
+export const Route = createFileRoute("/productos_/$slug")({
 	loader: async ({ context, params }) => {
-		const parsedParams = idParamsSchema.safeParse({ id: params.productId });
-		if (!parsedParams.success) {
-			throw notFound();
+		const rawParam = params.slug.trim();
+		const isId = idParamsSchema.safeParse({ id: rawParam }).success;
+
+		if (!isId) {
+			const parsedSlug = slugParamsSchema.safeParse({ slug: rawParam });
+			if (!parsedSlug.success) {
+				throw notFound();
+			}
 		}
 
+		let product: Product;
 		try {
-			const product = await context.queryClient.query(
-				productQueryOptions(parsedParams.data.id),
-			);
-
-			return { product };
+			product = isId
+				? await context.queryClient.query(productQueryOptions(rawParam))
+				: await context.queryClient.query(productBySlugQueryOptions(rawParam));
 		} catch (error) {
 			if (isNotFoundError(error)) {
 				throw notFound();
@@ -43,6 +53,24 @@ export const Route = createFileRoute("/productos_/$productId")({
 
 			throw error;
 		}
+
+		if (isId) {
+			throw redirect({
+				to: "/productos/$slug",
+				params: { slug: product.slug },
+				statusCode: 301,
+			});
+		}
+
+		await context.queryClient
+			.infiniteQuery(
+				productsInfiniteQueryOptions({
+					search: product.category,
+				}),
+			)
+			.catch(() => undefined);
+
+		return { product };
 	},
 	head: ({ loaderData }) => {
 		const product = loaderData?.product;
@@ -57,9 +85,9 @@ export const Route = createFileRoute("/productos_/$productId")({
 			});
 		}
 
-		const path = `/productos/${product.id}`;
+		const path = `/productos/${product.slug}`;
 		const seo = buildSeoMeta({
-			title: `${product.title} | Los Varela`,
+			title: buildPageTitle(product.title),
 			description: truncateSeoText(product.description, 160),
 			path,
 			image: product.image,

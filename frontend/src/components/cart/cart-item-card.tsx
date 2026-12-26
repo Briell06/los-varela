@@ -23,8 +23,8 @@ export function CartItemCard({
 	const canDecrease = item.quantity > 1;
 	const canIncrease = item.quantity < MAX_QUANTITY;
 	const productLinkProps = {
-		to: "/productos/$productId" as const,
-		params: { productId: item.productId },
+		to: "/productos/$slug" as const,
+		params: { slug: item.slug },
 		preload: "intent" as const,
 	};
 

@@ -9,7 +9,11 @@ import {
 	normalizeProductListParams,
 	type ProductInfiniteParams,
 } from "./params";
-import { getProduct, getProducts } from "./products.functions";
+import {
+	getProduct,
+	getProductBySlug,
+	getProducts,
+} from "./products.functions";
 import { QUERY_CACHE_TIME } from "./query-config";
 
 export const productKeys = {
@@ -18,7 +22,9 @@ export const productKeys = {
 	infinite: (params: ProductInfiniteParams = {}) =>
 		[...productKeys.infinites(), normalizeProductListParams(params)] as const,
 	details: () => [...productKeys.all(), "detail"] as const,
-	detail: (id: string) => [...productKeys.details(), id] as const,
+	detail: (id: string) => [...productKeys.details(), "id", id] as const,
+	detailBySlug: (slug: string) =>
+		[...productKeys.details(), "slug", slug] as const,
 };
 
 export function productsInfiniteQueryOptions(
@@ -50,10 +56,23 @@ export function productQueryOptions(id: string) {
 	});
 }
 
+export function productBySlugQueryOptions(slug: string) {
+	return queryOptions({
+		queryKey: productKeys.detailBySlug(slug),
+		queryFn: ({ signal }) => getProductBySlug({ data: { slug }, signal }),
+		staleTime: QUERY_CACHE_TIME,
+		gcTime: QUERY_CACHE_TIME,
+	});
+}
+
 export function useInfiniteProducts(params: ProductInfiniteParams = {}) {
 	return useInfiniteQuery(productsInfiniteQueryOptions(params));
 }
 
 export function useSuspenseProduct(id: string) {
 	return useSuspenseQuery(productQueryOptions(id));
+}
+
+export function useSuspenseProductBySlug(slug: string) {
+	return useSuspenseQuery(productBySlugQueryOptions(slug));
 }

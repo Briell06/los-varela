@@ -1,4 +1,4 @@
-import { apiGet } from "./client.server";
+import { ApiError, apiGet } from "./client.server";
 import { normalizeProductListParams, type ProductListParams } from "./params";
 import {
 	type PaginatedProducts,
@@ -47,4 +47,20 @@ export async function fetchProductFromBackend(id: string): Promise<Product> {
 	return apiGet(`/products/${encodeURIComponent(id)}/`, {
 		schema: productSchema,
 	});
+}
+
+export async function fetchProductBySlugFromBackend(
+	slug: string,
+): Promise<Product> {
+	const response = await apiGet("/products/", {
+		schema: paginatedProductsSchema,
+		params: { slug },
+	});
+	const product = response.results[0];
+
+	if (!product) {
+		throw new ApiError("Producto no encontrado.", 404);
+	}
+
+	return product;
 }

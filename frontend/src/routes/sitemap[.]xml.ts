@@ -77,7 +77,7 @@ export const Route = createFileRoute("/sitemap.xml")({
 				];
 
 				const productEntries: SitemapEntry[] = products.map((product) => ({
-					loc: `${siteUrl}/productos/${product.id}`,
+					loc: `${siteUrl}/productos/${product.slug}`,
 					lastmod: formatLastmod(product.updated_at),
 					images: [
 						{

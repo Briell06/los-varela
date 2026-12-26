@@ -34,6 +34,7 @@ export const Route = createFileRoute("/productos")({
 				.slice(0, 12)
 				.map((product) => ({
 					id: product.id,
+					slug: product.slug,
 					title: product.title,
 				})),
 		};

@@ -67,6 +67,19 @@ class ProductAPITests(CatalogTestCase):
         titles = {product["title"] for product in data["results"]}
         self.assertEqual(titles, {"Camisa de algodón", "Pantalón de mezclilla"})
 
+    def test_filter_by_slug(self):
+        response = self.client.get("/products/", {"slug": self.camisa.slug})
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        data = response.json()
+        self.assertEqual(data["count"], 1)
+        self.assertEqual(data["results"][0]["id"], str(self.camisa.pk))
+        self.assertEqual(data["results"][0]["slug"], "camisa-de-algodon")
+
+        missing = self.client.get("/products/", {"slug": "no-existe"})
+        self.assertEqual(missing.status_code, status.HTTP_200_OK)
+        self.assertEqual(missing.json()["count"], 0)
+
     def test_filter_by_price_range(self):
         response = self.client.get(
             "/products/", {"min_price": "150.50", "max_price": "249.99"}

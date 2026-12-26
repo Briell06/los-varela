@@ -83,6 +83,7 @@ All product list results are active-only by default (use `include_inactive=true`
 | Parameter | Description |
 | --- | --- |
 | `category` | Category UUID exact match. |
+| `slug` | Product slug exact match (used by clean product detail URLs such as `/productos/rolex-submariner`). |
 | `min_price` / `max_price` | Inclusive price range (`price >= min_price`, `price <= max_price`). Invalid numbers return HTTP 400. |
 | `search` | Case- and accent-insensitive search across product `title`, `description`, and category `title` (e.g. `platano` matches `plátano`; `ñ` is normalized to `n`). Uses a portable SQL expression for SQLite and Postgres. |
 | `ordering` | Comma-separated ordering fields; supports `price`, `title`, `created_at`, and `updated_at`, each optionally prefixed with `-`. Defaults to `-updated_at`. |

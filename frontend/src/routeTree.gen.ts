@@ -17,7 +17,7 @@ import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as ProductosRouteImport } from './routes/productos'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as ProductosProductIdRouteImport } from './routes/productos_.$productId'
+import { Route as ProductosSlugRouteImport } from './routes/productos_.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -59,9 +59,9 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProductosProductIdRoute = ProductosProductIdRouteImport.update({
-  id: '/productos_/$productId',
-  path: '/productos/$productId',
+const ProductosSlugRoute = ProductosSlugRouteImport.update({
+  id: '/productos_/$slug',
+  path: '/productos/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -74,7 +74,7 @@ export interface FileRoutesByFullPath {
   '/productos': typeof ProductosRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/productos/$productId': typeof ProductosProductIdRoute
+  '/productos/$slug': typeof ProductosSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -85,7 +85,7 @@ export interface FileRoutesByTo {
   '/productos': typeof ProductosRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/productos/$productId': typeof ProductosProductIdRoute
+  '/productos/$slug': typeof ProductosSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -97,7 +97,7 @@ export interface FileRoutesById {
   '/productos': typeof ProductosRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/productos_/$productId': typeof ProductosProductIdRoute
+  '/productos_/$slug': typeof ProductosSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -110,7 +110,7 @@ export interface FileRouteTypes {
     | '/productos'
     | '/robots.txt'
     | '/sitemap.xml'
-    | '/productos/$productId'
+    | '/productos/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -121,7 +121,7 @@ export interface FileRouteTypes {
     | '/productos'
     | '/robots.txt'
     | '/sitemap.xml'
-    | '/productos/$productId'
+    | '/productos/$slug'
   id:
     | '__root__'
     | '/'
@@ -132,7 +132,7 @@ export interface FileRouteTypes {
     | '/productos'
     | '/robots.txt'
     | '/sitemap.xml'
-    | '/productos_/$productId'
+    | '/productos_/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -144,7 +144,7 @@ export interface RootRouteChildren {
   ProductosRoute: typeof ProductosRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
-  ProductosProductIdRoute: typeof ProductosProductIdRoute
+  ProductosSlugRoute: typeof ProductosSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -205,11 +205,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/productos_/$productId': {
-      id: '/productos_/$productId'
-      path: '/productos/$productId'
-      fullPath: '/productos/$productId'
-      preLoaderRoute: typeof ProductosProductIdRouteImport
+    '/productos_/$slug': {
+      id: '/productos_/$slug'
+      path: '/productos/$slug'
+      fullPath: '/productos/$slug'
+      preLoaderRoute: typeof ProductosSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -224,7 +224,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProductosRoute: ProductosRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
-  ProductosProductIdRoute: ProductosProductIdRoute,
+  ProductosSlugRoute: ProductosSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

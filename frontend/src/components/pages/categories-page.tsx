@@ -101,6 +101,61 @@ export function CategoriesPage() {
 					</ul>
 
 					<section
+						aria-labelledby="guia-categorias"
+						className="scroll-reveal flex flex-col gap-4 rounded-3xl border border-border/80 bg-card p-5 shadow-sm lg:rounded-[2rem] lg:p-7"
+					>
+						<div className="flex flex-col gap-1.5">
+							<h2
+								id="guia-categorias"
+								className="font-display text-2xl font-semibold tracking-tight lg:text-3xl"
+							>
+								Explora la tienda por categoría
+							</h2>
+							<p className="max-w-3xl text-sm leading-relaxed text-muted-foreground lg:text-base">
+								En Los Varela organizamos el catálogo en categorías para que
+								llegues más rápido a lo que necesitas. Cada tarjeta muestra una
+								sección de productos activos y te lleva al catálogo filtrado por
+								esa categoría, donde puedes revisar nombres, precios en USD y
+								opciones disponibles.
+							</p>
+						</div>
+						<div className="grid gap-3 sm:grid-cols-3">
+							<div className="rounded-2xl border border-border/70 bg-background/60 p-4">
+								<h3 className="font-display text-base font-semibold">
+									Elige una categoría
+								</h3>
+								<p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+									Desde alimentos y embutidos hasta calzado, camisas, cocina,
+									decoración, fragancias, muebles, relojes y tecnología.
+								</p>
+							</div>
+							<div className="rounded-2xl border border-border/70 bg-background/60 p-4">
+								<h3 className="font-display text-base font-semibold">
+									Filtra y compara
+								</h3>
+								<p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+									Dentro del catálogo puedes buscar por nombre, acotar el rango
+									de precio y ordenar los productos para comparar mejor.
+								</p>
+							</div>
+							<div className="rounded-2xl border border-border/70 bg-background/60 p-4">
+								<h3 className="font-display text-base font-semibold">
+									Compra coordinada
+								</h3>
+								<p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+									Agrega tus productos al carrito, selecciona el lugar y escribe
+									tu dirección exacta de entrega para continuar por WhatsApp.
+								</p>
+							</div>
+						</div>
+						<p className="text-sm leading-relaxed text-muted-foreground lg:text-base">
+							Los precios del catálogo están en dólares estadounidenses (USD).
+							El costo de envío se calcula según el lugar de entrega que elijas
+							en el carrito y se suma al total antes de confirmar tu pedido.
+						</p>
+					</section>
+
+					<section
 						aria-label="Explorar el catálogo"
 						className="scroll-reveal flex flex-col gap-4 rounded-3xl border border-border/80 bg-secondary/60 p-5 shadow-sm lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:rounded-[2rem] lg:p-8 xl:px-10"
 					>

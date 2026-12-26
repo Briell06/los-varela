@@ -1,5 +1,4 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { useHydrated } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ProductCard } from "#/components/products/product-card";
@@ -17,11 +16,9 @@ interface RelatedProductsCarouselProps {
 export function RelatedProductsCarousel({
 	product,
 }: RelatedProductsCarouselProps) {
-	const hydrated = useHydrated();
-	const { data, isError } = useInfiniteQuery({
-		...productsInfiniteQueryOptions({ search: product.category }),
-		enabled: hydrated,
-	});
+	const { data, isError } = useInfiniteQuery(
+		productsInfiniteQueryOptions({ search: product.category }),
+	);
 
 	const relatedProducts =
 		data?.pages[0]?.results
@@ -95,7 +92,7 @@ export function RelatedProductsCarousel({
 
 	if (isError) return null;
 
-	if (!hydrated || !data) {
+	if (!data) {
 		return (
 			<section
 				aria-label="Productos relacionados"

@@ -11,6 +11,8 @@ export const Route = createFileRoute("/llms.txt")({
 					"",
 					"> Tienda en línea de productos prácticos y duraderos para el hogar y la rutina. La compra se coordina por WhatsApp.",
 					"",
+					"Los precios se muestran en dólares estadounidenses (USD). El carrito y el panel de administración no están destinados a la indexación.",
+					"",
 					"## Páginas principales",
 					"",
 					`- [Inicio](${siteUrl}/): Presentación de Los Varela y accesos al catálogo y las categorías.`,
@@ -20,11 +22,6 @@ export const Route = createFileRoute("/llms.txt")({
 					"## Recursos",
 					"",
 					`- [Mapa del sitio](${siteUrl}/sitemap.xml): Lista actualizada de productos activos y páginas principales.`,
-					"",
-					"## Notas",
-					"",
-					"- Los precios se muestran en dólares estadounidenses (USD).",
-					"- El carrito y el panel de administración no están destinados a la indexación.",
 					"",
 				].join("\n");
 

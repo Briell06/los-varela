@@ -102,4 +102,4 @@ class ProductFilter(filters.FilterSet):
 
     class Meta:
         model = Product
-        fields = ("category",)
+        fields = ("category", "slug")
