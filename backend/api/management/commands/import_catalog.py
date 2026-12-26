@@ -2,6 +2,7 @@
 
 import json
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import PurePosixPath
@@ -95,15 +96,23 @@ class Command(BaseCommand):
             default=30,
             help="HTTP timeout in seconds (default: 30).",
         )
+        parser.add_argument(
+            "--image-workers",
+            type=int,
+            default=8,
+            help="Concurrent image download/upload workers (default: 8).",
+        )
 
     def handle(self, *args, **options):
         self.source_url = options["source_url"].rstrip("/")
         self.dry_run = options["dry_run"]
         self.skip_images = options["skip_images"]
         self.timeout = options["timeout"]
+        self.image_workers = max(1, options["image_workers"])
         self.active_only = options["active_only"]
         self.stats = Counter()
         self.errors: list[str] = []
+        self._image_results: dict[str, tuple[str, str]] = {}
         self._category_ids: set[UUID] = set()
         self._category_ids_by_title: dict[str, UUID] = {}
 
@@ -141,6 +150,8 @@ class Command(BaseCommand):
         self.stdout.write(
             f"Fetched {len(categories)} categories and {len(products)} products."
         )
+
+        self._prepare_images(categories, products)
 
         for category in categories:
             self._import_category(category)
@@ -248,21 +259,90 @@ class Command(BaseCommand):
             raise SourceAPIError(f"Image exceeds {MAX_IMAGE_BYTES} bytes: {image_url}")
         return data
 
-    def _store_image(self, path: str, image_url: str) -> None:
+    def _prepare_images(self, categories: list[dict], products: list[dict]) -> None:
         if self.skip_images:
-            self.stats["images_skipped"] += 1
             return
+
+        tasks: dict[str, str] = {}
+        for records, folder in (
+            (categories, "category_images"),
+            (products, "product_images"),
+        ):
+            for record in records:
+                image_value = record.get("image")
+                if not image_value:
+                    continue
+                try:
+                    path = normalize_image_path(image_value, folder)
+                except ValueError:
+                    # Per-record import reports the validation error.
+                    continue
+                if path:
+                    tasks.setdefault(path, image_value)
+
+        if not tasks:
+            return
+
+        total = len(tasks)
+        self.stdout.write(
+            f"Preparing {total} images with {self.image_workers} worker(s)..."
+        )
+        completed = 0
+        with ThreadPoolExecutor(max_workers=self.image_workers) as pool:
+            futures = {
+                pool.submit(self._process_image, path, image_url): path
+                for path, image_url in tasks.items()
+            }
+            for future in as_completed(futures):
+                path = futures[future]
+                try:
+                    status = future.result()
+                except Exception as exc:
+                    self._image_results[path] = ("error", str(exc))
+                else:
+                    self._image_results[path] = ("ok", status)
+                completed += 1
+                if completed == total or completed % 25 == 0:
+                    self.stdout.write(f"Images prepared: {completed}/{total}")
+
+    def _remote_image_size(self, image_url: str) -> int | None:
+        request = Request(
+            image_url,
+            method="HEAD",
+            headers={"User-Agent": "los-varela-catalog-importer/1.0"},
+        )
+        try:
+            with urlopen(request, timeout=self.timeout) as response:
+                headers = getattr(response, "headers", None)
+                get_header = getattr(headers, "get", None)
+                length = get_header("Content-Length") if callable(get_header) else None
+        except HTTPError, URLError, TimeoutError:
+            return None
+        if length is None:
+            return None
+        try:
+            return int(length)
+        except TypeError, ValueError:
+            return None
+
+    def _process_image(self, path: str, image_url: str) -> str:
+        if not self.dry_run:
+            try:
+                if default_storage.exists(path):
+                    stored_size = default_storage.size(path)
+                    if self._remote_image_size(image_url) == stored_size:
+                        return "reused"
+            except NotImplementedError, OSError:
+                pass
 
         data = self._download_image(image_url)
         if self.dry_run:
-            self.stats["images_validated"] += 1
-            return
+            return "validated"
 
         try:
-            if default_storage.exists(path) and default_storage.size(path) == len(data):
-                self.stats["images_reused"] += 1
-                return
             if default_storage.exists(path):
+                if default_storage.size(path) == len(data):
+                    return "reused"
                 default_storage.delete(path)
         except NotImplementedError, OSError:
             pass
@@ -272,7 +352,31 @@ class Command(BaseCommand):
             raise SourceAPIError(
                 f"Storage saved image as {saved_name!r}, expected {path!r}"
             )
-        self.stats["images_uploaded"] += 1
+        return "uploaded"
+
+    def _store_image(self, path: str, image_url: str) -> None:
+        if self.skip_images:
+            self.stats["images_skipped"] += 1
+            return
+
+        result = self._image_results.get(path)
+        if result is None:
+            try:
+                status = self._process_image(path, image_url)
+            except Exception as exc:
+                raise SourceAPIError(f"image {path}: {exc}") from exc
+        else:
+            state, value = result
+            if state == "error":
+                raise SourceAPIError(f"image {path}: {value}")
+            status = value
+
+        stat_key = {
+            "validated": "images_validated",
+            "reused": "images_reused",
+            "uploaded": "images_uploaded",
+        }[status]
+        self.stats[stat_key] += 1
 
     def _import_category(self, data: dict) -> None:
         label = f"category {data.get('id')}"
