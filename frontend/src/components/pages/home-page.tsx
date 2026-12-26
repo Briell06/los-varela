@@ -26,7 +26,7 @@ const values = [
 export function HomePage() {
 	return (
 		<div className="landing-atmosphere page-enter relative isolate flex flex-col gap-8">
-			<header className="motion-rise flex items-center justify-between gap-3">
+			<header className="motion-rise flex items-center justify-between gap-3 md:hidden">
 				<Link
 					to="/"
 					aria-label="Los Varela, inicio"
@@ -300,7 +300,7 @@ export function HomePage() {
 				</div>
 			</section>
 
-			<footer className="flex items-center justify-between gap-3 border-t border-border/70 pt-5 pb-1 text-xs text-muted-foreground">
+			<footer className="flex items-center justify-between gap-3 border-t border-border/70 pt-5 pb-1 text-xs text-muted-foreground md:hidden">
 				<span>© {new Date().getFullYear()} Los Varela</span>
 				<span>Hecho para tu día a día.</span>
 			</footer>
